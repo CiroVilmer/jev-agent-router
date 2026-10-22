@@ -29,7 +29,7 @@ export function aplicarUmbral(
 export function crearSystemOne(o: { post: Post; ahora: Reloj; modelo: string; umbral: number; fuente: 'jev' | 'local' }): Clasificador {
   return async ({ descripcion, resumen, etiquetas, contexto }) => {
     const inicio = await o.ahora()
-    const r = await o.post(JSON.stringify(pedidoSystemOne(o.modelo, textoResumen(descripcion, resumen), preguntaJev(etiquetas), contexto)))
+    const r = await o.post(JSON.stringify(pedidoSystemOne(o.modelo, textoResumen(descripcion, resumen), preguntaJev(etiquetas, !!contexto && contexto.length > 0), contexto)))
     const ms = (await o.ahora()) - inicio
     if (!r.ok) throw new Error(`${o.fuente}: HTTP ${r.status}`)
     const leido = leerSystemOne(r.text, etiquetas, o.fuente)

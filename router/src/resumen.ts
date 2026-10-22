@@ -13,8 +13,13 @@ export function resumir(prompt: string): Resumen {
   }
 }
 
+/** El largo de un prompt como lo leen Jev y los motivos: 850 o 6.8k. */
+export function largoCorto(chars: number): string {
+  return chars >= 1000 ? `${(chars / 1000).toFixed(1)}k` : String(chars)
+}
+
 export function textoResumen(descripcion: string, r: Resumen): string {
-  const chars = r.chars >= 1000 ? `${(r.chars / 1000).toFixed(1)}k` : String(r.chars)
+  const chars = largoCorto(r.chars)
   const spec = r.mencionaSpec ? ' · menciona spec' : ''
   return `${descripcion} · prompt ${chars} chars · ${r.archivos} archivos · ${r.pasos} pasos${spec}`
 }

@@ -23,6 +23,8 @@ describe('crearSystemOne', () => {
     await c({ descripcion: 'Implement Task 1', resumen: RESUMEN, etiquetas: TALLAS })
     expect(cuerpos[0].state.contexto).toEqual(['x', 'y'])
     expect(Object.keys(cuerpos[1].state)).toEqual(['tarea'])
+    expect(cuerpos[0].questions.tipo.instructions.pregunta).toContain('En `contexto` hay datos')
+    expect(cuerpos[1].questions.tipo.instructions.pregunta).not.toContain('contexto')
   })
 
   test('en la talla, con duda, tira "local dudó"; sin regla decide igual', async () => {

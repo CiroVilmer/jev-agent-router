@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { Clasificador } from '../src/clasificadores'
 import { respaldo } from '../src/clasificadores'
-import { ajustarAPermitidos, decidir, motivoError, motivoPolitica, revisarConClasificador } from '../src/decidir'
+import { ajustarAPermitidos, decidir, motivoError, motivoPolitica } from '../src/decidir'
 import type { Contexto, EntradaDecision } from '../src/decidir'
 import { OVERRIDES_INICIAL } from '../src/overrides'
 import { tablaDe } from '../src/taxonomia'
@@ -129,54 +129,59 @@ describe('motivoError', () => {
   })
 })
 
-// Responde según las etiquetas: a la pregunta de talla de review contesta una talla (chica si dudó).
-const jevDice = (tipo: string, confianza: number, detalle?: string): Clasificador => async p =>
-  ({ tipo: (p.etiquetas.includes('review-large') && p.etiquetas.length === 2 ? (detalle ? 'review-small' : 'review-large') : tipo) as any, confianza, ms: 1, fuente: 'jev', ...(detalle ? { detalle } : {}) })
+// Responde a la pregunta de talla de review; `detalle` simula que Jev dudó (respaldo).
+const jevDice = (talla: 'review-large' | 'review-small', confianza = 0.9): Clasificador => async () =>
+  ({ tipo: talla, confianza, ms: 1, fuente: 'jev' })
+const jevDuda: Clasificador = async () => ({ tipo: 'review-small', ms: 1, fuente: 'respaldo', detalle: 'jev dudó (0.55)' })
 
-describe('Jev decide la familia review', () => {
-  test('Jev seguro confirma la review', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('review', 0.98) }))
+describe('el principal decide la talla de las reviews', () => {
+  test('una review se consulta una sola vez, por la talla, con contexto', async () => {
+    const pedidos: any[] = []
+    const espia: Clasificador = async p => { pedidos.push(p); return { tipo: 'review-large', confianza: 0.95, ms: 1, fuente: 'jev' } }
+    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: espia }))
     expect(d).toMatchObject({ tocar: true, tipo: 'review-large' })
-    expect(d.motivos).toEqual(['regla review', 'jev → review (0.98)', 'jev → review-large (0.98)'])
+    expect(d.motivos).toEqual(['regla review', 'jev → review-large (0.95)', 'el orden decía review-small (sin build ni alcance → review-small)'])
+    expect(pedidos.length).toBe(1)
+    expect(pedidos[0].etiquetas).toEqual(['review-large', 'review-small'])
+    expect(pedidos[0].contexto.length).toBe(4)
   })
 
-  test('Jev seguro cambia el tipo', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('build-large', 0.93) }))
-    expect(d).toMatchObject({ tocar: true, tipo: 'build-large', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
-    expect(d.motivos).toEqual(['regla review', 'jev → build-large (0.93)'])
-  })
-
-  test('Jev con duda: queda la regla', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('build-small', 0.55, 'sin umbral') }))
+  test('Jev puede bajar la talla que decía el orden', async () => {
+    const d = await decidir(entrada({ descripcion: 'Review the fase', historialTarea: hist('build-large') }), ctx({ decideReviews: true, clasificar: jevDice('review-small') }))
     expect(d).toMatchObject({ tipo: 'review-small' })
-    expect(d.motivos).toEqual(['regla review', 'jev dudó (0.55): queda la regla', 'jev (sin umbral) → review-small (0.55)'])
+    expect(d.motivos).toEqual(['regla review', 'jev → review-small (0.90)', 'el orden decía review-large (talla del build de la tarea (build-large))'])
   })
 
-  test('respaldo por tope: queda la regla y lo dice', async () => {
-    const tope: Clasificador = async () => ({ tipo: 'build-small', ms: 1000, fuente: 'respaldo', detalle: 'tardó más de 1000 ms' })
-    const d = await decidir(entrada({ descripcion: 'Re-review Task 2 fix round 1' }), ctx({ decideReviews: true, clasificar: tope }))
-    expect(d).toMatchObject({ tipo: 're-review' })
-    expect(d.motivos).toEqual(['regla re-review', 'respaldo (tardó más de 1000 ms): queda la regla'])
-  })
-
-  test('Jev dice explore o write sin duda: una review no baja, queda la regla', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('explore', 0.8) }))
+  test('Jev con duda: decide el orden y lo dice', async () => {
+    const d = await decidir(entrada({ historialTarea: hist('build-large') }), ctx({ decideReviews: true, clasificar: jevDuda }))
     expect(d).toMatchObject({ tipo: 'review-large' })
-    expect(d.motivos).toEqual(['regla review', 'jev → explore (0.80): queda la regla', 'jev → review-large (0.80)'])
+    expect(d.motivos).toEqual(['regla review', 'talla del build de Tarea 6 (build-large)', 'respaldo (jev dudó (0.55))'])
   })
 
-  test('clasificador reglas (respaldo sin detalle): queda la regla y la talla sale del respaldo', async () => {
+  test('re-review y review-final por description no consultan', async () => {
+    let llamadas = 0
+    const espia: Clasificador = async () => { llamadas++; return { tipo: 'review-large', confianza: 1, ms: 1, fuente: 'jev' } }
+    const a = await decidir(entrada({ descripcion: 'Re-review Task 2 fix round 1' }), ctx({ decideReviews: true, clasificar: espia }))
+    const b = await decidir(entrada({ descripcion: 'Final review of the whole branch' }), ctx({ decideReviews: true, clasificar: espia }))
+    expect(a).toMatchObject({ tipo: 're-review' })
+    expect(a.motivos).toEqual(['regla re-review'])
+    expect(b).toMatchObject({ tipo: 'review-final' })
+    expect(llamadas).toBe(0)
+  })
+
+  test('clasificador reglas (respaldo sin detalle) con consultar: decide el orden', async () => {
     const d = await decidir(entrada(), ctx({ decideReviews: true }))
-    expect(d.motivos).toEqual(['regla review', 'respaldo → review-small'])
+    expect(d.motivos).toEqual(['regla review', 'sin build ni alcance → review-small', 'respaldo'])
   })
 
-  test('sin decideReviews no se consulta por el tipo: queda la regla y el clasificador solo da la talla', async () => {
-    const etiquetas: (readonly string[])[] = []
-    const espia: Clasificador = async p => { etiquetas.push(p.etiquetas); return { tipo: 'review-large', ms: 600, fuente: 'haiku' } }
+  test('sin decideReviews el clasificador da la talla sin contexto y solo si el orden no alcanza', async () => {
+    const pedidos: any[] = []
+    const espia: Clasificador = async p => { pedidos.push(p); return { tipo: 'review-large', ms: 600, fuente: 'haiku' } }
     const d = await decidir(entrada(), ctx({ decideReviews: false, clasificar: espia }))
     expect(d).toMatchObject({ tipo: 'review-large' })
     expect(d.motivos).toEqual(['regla review', 'haiku → review-large'])
-    expect(etiquetas).toEqual([['review-large', 'review-small']])
+    expect(pedidos.map(p => p.etiquetas)).toEqual([['review-large', 'review-small']])
+    expect(pedidos[0].contexto).toBeUndefined()
   })
 
   test('regla de subagentType: no consulta', async () => {
@@ -189,15 +194,15 @@ describe('Jev decide la familia review', () => {
 
   test('fix, explore y write no consultan', async () => {
     let llamadas = 0
-    const espia: Clasificador = async () => { llamadas++; return { tipo: 'review', confianza: 1, ms: 1, fuente: 'jev' } }
+    const espia: Clasificador = async () => { llamadas++; return { tipo: 'review-large', confianza: 1, ms: 1, fuente: 'jev' } }
     for (const descripcion of ['Fix Task 3: hallazgos', 'Explore router src', 'Write the vault note'])
       await decidir(entrada({ descripcion }), ctx({ decideReviews: true, clasificar: espia }))
     expect(llamadas).toBe(0)
   })
 
-  test('la política se aplica sobre el tipo que decidió Jev', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('build-small', 0.95), politica: FUEGO }))
-    expect(d).toMatchObject({ tipo: 'build-small', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
+  test('la política se aplica sobre la talla que decidió Jev', async () => {
+    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('review-small', 0.95), politica: FUEGO }))
+    expect(d).toMatchObject({ tipo: 'review-small', escalon: { modelo: 'opus', esfuerzo: 'xhigh' } })
   })
 })
 
@@ -376,14 +381,6 @@ describe('talla de la review', () => {
   test('la política sube review-small: con 🔥 da opus·xhigh', async () => {
     const d = await decidir(entrada({ descripcion: 'Review Task 3' }), ctx({ politica: FUEGO }))
     expect(d).toMatchObject({ tipo: 'review-small', escalon: { modelo: 'opus', esfuerzo: 'xhigh' } })
-  })
-})
-
-describe('revisarConClasificador con local', () => {
-  test('local decide la review igual que jev', () => {
-    expect(revisarConClasificador('review', { tipo: 'review-final', confianza: 0.95, ms: 10, fuente: 'local' })).toEqual({ tipo: 'review-final', motivo: 'local → review-final (0.95)' })
-    expect(revisarConClasificador('review', { tipo: 'explore', confianza: 0.95, ms: 10, fuente: 'local' })).toEqual({ tipo: 'review', motivo: 'local → explore (0.95): queda la regla' })
-    expect(revisarConClasificador('review', { tipo: 'fix', confianza: 0.55, ms: 10, fuente: 'local', detalle: 'sin umbral' })).toEqual({ tipo: 'review', motivo: 'local dudó (0.55): queda la regla' })
   })
 })
 

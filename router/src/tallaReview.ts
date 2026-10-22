@@ -2,7 +2,7 @@ import type { Clasificador } from './clasificadores'
 import { TALLAS_REVIEW } from './clasificadores'
 import type { HistorialTarea } from './registro'
 import { tareaDe } from './registro'
-import { resumir } from './resumen'
+import { largoCorto, resumir } from './resumen'
 
 const ALCANCE_AMPLIO = /\b(bloque|block|feature|fase|phase|integraci[oó]n|integration|rama|branch|merge)\b/i
 // El segundo número no puede seguir con dígitos, letra ni decimal: "Task 3 - 2nd" y "Task 3 to 2.0" no son rangos.
@@ -39,14 +39,25 @@ type EntradaTalla = {
   historialTarea?: HistorialTarea | null
 }
 
-/**
- * La talla de una review, en este orden: un rango de tareas; el primer build de la tarea, si hay; las palabras de
- * alcance, salvo que nombre una tarea numerada; el clasificador.
- */
-export async function tallaDeReview(
-  e: EntradaTalla,
-  clasificar: Clasificador,
-): Promise<{ tipo: 'review-large' | 'review-small'; motivo: string }> {
+type Talla = 'review-large' | 'review-small'
+type Resultado = { tipo: Talla; motivos: string[] }
+
+/** Las cuatro líneas que el clasificador lee junto con la description (spec §2). */
+export function contextoDeReview(descripcion: string, h: HistorialTarea | null | undefined): string[] {
+  const b = h?.primerBuild
+  const build = b ? `${b.tipo} (prompt ${largoCorto(b.chars)} chars · ${b.archivos} archivos)` : 'ninguno'
+  return [
+    `Build de la misma tarea en esta sesión: ${build}`,
+    `Rango de tareas en la description: ${rangoDeTareas(descripcion) ?? 'ninguno'}`,
+    `Nombra una tarea numerada: ${TAREA_NUMERADA.test(descripcion) ? 'sí' : 'no'}`,
+    `Palabra de alcance en la description: ${palabraDeAlcance(descripcion) ?? 'ninguna'}`,
+  ]
+}
+
+type Orden = { tipo: Talla; motivo: string }
+
+/** Un rango de tareas; el primer build de la tarea; las palabras de alcance (salvo con tarea numerada). Null si nada decide. */
+function ordenSinResto(e: EntradaTalla): Orden | null {
   const rango = rangoDeTareas(e.descripcion)
   if (rango !== null) return { tipo: 'review-large', motivo: `talla por alcance (${rango})` }
   const build = e.historialTarea?.primerBuild?.tipo
@@ -58,10 +69,39 @@ export async function tallaDeReview(
     const palabra = palabraDeAlcance(e.descripcion)
     if (palabra !== null) return { tipo: 'review-large', motivo: `talla por alcance (${palabra})` }
   }
-  const cl = await clasificar({ descripcion: e.descripcion, resumen: resumir(e.prompt), etiquetas: TALLAS_REVIEW })
-  const detalle = cl.detalle ? ` (${cl.detalle})` : ''
-  const confianza = cl.confianza === undefined ? '' : ` (${cl.confianza.toFixed(2)})`
-  const valido = TALLAS_REVIEW.includes(cl.tipo)
-  const tipo = cl.tipo === 'review-large' ? 'review-large' : 'review-small'
-  return { tipo, motivo: `${cl.fuente}${detalle} → ${cl.tipo}${confianza}${valido ? '' : ': queda review-small'}` }
+  return null
+}
+
+/** El orden de hoy sin clasificador: lo de arriba y, si nada decide, review-small. */
+export function ordenDeTalla(e: EntradaTalla): Orden {
+  return ordenSinResto(e) ?? { tipo: 'review-small', motivo: 'sin build ni alcance → review-small' }
+}
+
+const confianzaDe = (c: number | undefined) => (c === undefined ? '' : ` (${c.toFixed(2)})`)
+
+/**
+ * La talla de una review. Sin `consultar` (haiku o reglas como principal): el orden de hoy, y si no alcanza, el
+ * clasificador sin contexto. Con `consultar` (jev o local como principal): el clasificador decide con el contexto;
+ * si duda, falla o pasa el tope, decide el orden.
+ */
+export async function tallaDeReview(e: EntradaTalla, clasificar: Clasificador, consultar: boolean): Promise<Resultado> {
+  const resumen = resumir(e.prompt)
+  if (!consultar) {
+    const previo = ordenSinResto(e)
+    if (previo !== null) return { tipo: previo.tipo, motivos: [previo.motivo] }
+    const cl = await clasificar({ descripcion: e.descripcion, resumen, etiquetas: TALLAS_REVIEW })
+    const detalle = cl.detalle ? ` (${cl.detalle})` : ''
+    const valido = TALLAS_REVIEW.includes(cl.tipo)
+    const tipo = cl.tipo === 'review-large' ? 'review-large' : 'review-small'
+    return { tipo, motivos: [`${cl.fuente}${detalle} → ${cl.tipo}${confianzaDe(cl.confianza)}${valido ? '' : ': queda review-small'}`] }
+  }
+  const orden = ordenDeTalla(e)
+  const cl = await clasificar({ descripcion: e.descripcion, resumen, etiquetas: TALLAS_REVIEW, contexto: contextoDeReview(e.descripcion, e.historialTarea) })
+  if (cl.fuente === 'respaldo') return { tipo: orden.tipo, motivos: [orden.motivo, cl.detalle ? `respaldo (${cl.detalle})` : 'respaldo'] }
+  if (cl.detalle !== undefined || !TALLAS_REVIEW.includes(cl.tipo))
+    return { tipo: orden.tipo, motivos: [orden.motivo, `${cl.fuente} → ${cl.tipo}${confianzaDe(cl.confianza)}: queda el orden`] }
+  const tipo = cl.tipo as Talla
+  const motivos = [`${cl.fuente} → ${tipo}${confianzaDe(cl.confianza)}`]
+  if (orden.tipo !== tipo) motivos.push(`el orden decía ${orden.tipo} (${orden.motivo})`)
+  return { tipo, motivos }
 }

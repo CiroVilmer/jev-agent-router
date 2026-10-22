@@ -74,11 +74,11 @@ export function textoParaHaiku(tarea: string, etiquetas: readonly Tipo[], contex
   return `${PREGUNTA}\n\nTipos:\n${tipos}\n\nCómo decidir:\n${guia}\n\nTarea: ${tarea}${lineas}`
 }
 
-export function preguntaJev(etiquetas: readonly Tipo[]) {
+export function preguntaJev(etiquetas: readonly Tipo[], conContexto?: boolean) {
   return {
     type: 'choice' as const,
     instructions: {
-      pregunta: `${PREGUNTA} La tarea está en \`tarea\`: su título y un resumen del prompt (largo, archivos que nombra, pasos y si menciona un spec o plan).`,
+      pregunta: `${PREGUNTA} La tarea está en \`tarea\`: su título y un resumen del prompt (largo, archivos que nombra, pasos y si menciona un spec o plan).${conContexto ? ' En `contexto` hay datos de la sesión que ayudan a decidir.' : ''}`,
       como_decidir: comoDecidir(etiquetas),
     },
     criteria: Object.fromEntries(etiquetas.map(t => [t, descripcion(etiquetas, t)])),

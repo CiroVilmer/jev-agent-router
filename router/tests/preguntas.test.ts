@@ -63,3 +63,11 @@ describe('preguntas', () => {
     )
   })
 })
+
+describe('preguntaJev con contexto', () => {
+  test('sin contexto la pregunta no cambia; con contexto nombra el campo', () => {
+    const base = preguntaJev(TALLAS).instructions.pregunta
+    expect(preguntaJev(TALLAS, false).instructions.pregunta).toBe(base)
+    expect(preguntaJev(TALLAS, true).instructions.pregunta).toBe(`${base} En \`contexto\` hay datos de la sesión que ayudan a decidir.`)
+  })
+})

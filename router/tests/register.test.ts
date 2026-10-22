@@ -342,17 +342,20 @@ describe('clasificadores conectados', () => {
     return (store.get('historial:ses-rv') as { motivos: string[] }[])[0]!.motivos
   }
 
-  test('con jev y key, una review por description se la pregunta a jev con las 9 etiquetas, y la talla con las 2', { options: { clasificador: 'jev' } }, async ($, on) => {
+  test('con jev y key, una review por description se la pregunta a jev una sola vez: la talla, con contexto', { options: { clasificador: 'jev' } }, async ($, on) => {
     const reloj = mock.clock(on, { now: AHORA })
     const store = storeEnMemoria(on)
     mock.env(on, { JEV_API_KEY: 'k' })
-    let pregunta: { choices?: string[] } | undefined
+    const pedidos: { state: { contexto?: string[] }; questions: { tipo: { criteria: object; instructions: { pregunta: string } } } }[] = []
     on('http.fetch', async (_$, e) => {
-      pregunta ??= JSON.parse(e.init?.body as string).questions.tipo
-      return { value: { status: 200, ok: true, headers: {}, text: respuestaJev('review', 0.98) } }
+      pedidos.push(JSON.parse(e.init?.body as string))
+      return { value: { status: 200, ok: true, headers: {}, text: respuestaJev('review-large', 0.98) } }
     })
-    expect(await motivosDeLaReview($, on, reloj, store)).toEqual(['regla review', 'jev → review (0.98)', 'respaldo (jev eligió una opción que no se pidió: review) → review-small'])
-    expect(Object.keys((pregunta as { criteria: object }).criteria)).toEqual(TIPOS)
+    expect(await motivosDeLaReview($, on, reloj, store)).toEqual(['regla review', 'jev → review-large (0.98)', 'el orden decía review-small (sin build ni alcance → review-small)'])
+    expect(pedidos.length).toBe(1)
+    expect(Object.keys(pedidos[0]!.questions.tipo.criteria)).toEqual(['review-large', 'review-small'])
+    expect(pedidos[0]!.state.contexto?.length).toBe(4)
+    expect(pedidos[0]!.questions.tipo.instructions.pregunta).toContain('En `contexto` hay datos')
   })
 
   test('con haiku, una review por description lo consulta solo por la talla', { options: { clasificador: 'haiku' } }, async ($, on) => {
@@ -487,13 +490,13 @@ describe('clasificadores conectados', () => {
     mock.clock(on, { now: AHORA })
     mock.store(on)
     mock.env(on, {})
-    on('http.fetch', async () => ({ value: { status: 200, ok: true, headers: {}, text: respuestaJev('review-final', 0.95) } }))
+    on('http.fetch', async () => ({ value: { status: 200, ok: true, headers: {}, text: respuestaJev('review-large', 0.95) } }))
     let modelo: string | undefined
     on('agent.spawn', async (_$, e) => { modelo = e.model; return { model: e.model ?? 'inherit', agentId: 'ag-rv' } })
     await $.agent.spawn({ ...BUILD, description: 'Review the parser' })
     expect(modelo).toBe('opus')
     const ui = await $.ui.mount({ plugin: 'agent-router', surface: 'terminal', component: 'Pane', requestId: 'router', props: PANE_PROPS })
-    expect(await ui.find({ text: /local → review-final \(0\.95\)/ })).toBeDefined()
+    expect(await ui.find({ text: /local → review-large \(0\.95\)/ })).toBeDefined()
     await ui.unmount()
   })
 

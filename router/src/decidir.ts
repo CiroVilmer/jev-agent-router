@@ -1,5 +1,5 @@
 import type { Escalon, Modelo, Overrides, Tipo } from '../types'
-import type { Clasificacion, Clasificador } from './clasificadores'
+import type { Clasificador } from './clasificadores'
 import type { HistorialTarea } from './registro'
 import { TALLAS } from './clasificadores'
 import { tienePin } from './overrides'
@@ -23,7 +23,14 @@ export type EntradaDecision = {
   historialTarea?: HistorialTarea | null
 }
 
-export type Contexto = { overrides: Overrides; politica: EstadoPolitica; clasificar: Clasificador; tabla?: Tabla; decideReviews: boolean }
+export type Contexto = {
+  overrides: Overrides
+  politica: EstadoPolitica
+  clasificar: Clasificador
+  tabla?: Tabla
+  /** El principal (jev o local) decide la talla de las reviews. */
+  decideReviews: boolean
+}
 
 export type Decision =
   | { tocar: false; motivos: string[] }
@@ -32,23 +39,6 @@ export type Decision =
 /** El motivo de una decisión que falló, recortado a 80 caracteres como el detalle del clasificador. */
 export function motivoError(error: unknown): string {
   return `error del router: ${String(error)}`.slice(0, 80)
-}
-
-const REVIEWS: readonly Tipo[] = ['review-final', 'review', 're-review']
-
-/** Lo que pasó al consultar al clasificador principal (jev o local) por una review: el tipo final y, si corresponde, el motivo. */
-export function revisarConClasificador(regla: Tipo, cl: Clasificacion): { tipo: Tipo; motivo: string | null } {
-  const conf = cl.confianza === undefined ? '' : ` (${cl.confianza.toFixed(2)})`
-  if (cl.fuente === 'jev' || cl.fuente === 'local') {
-    // Una review no baja a Haiku por el clasificador: explore y write dejan la regla.
-    if (cl.detalle === undefined && (cl.tipo === 'explore' || cl.tipo === 'write'))
-      return { tipo: regla, motivo: `${cl.fuente} → ${cl.tipo}${conf}: queda la regla` }
-    if (cl.detalle === undefined) return { tipo: cl.tipo, motivo: `${cl.fuente} → ${cl.tipo}${conf}` }
-    return { tipo: regla, motivo: `${cl.fuente} dudó${conf}: queda la regla` }
-  }
-  // Hoy inalcanzable (solo se consulta con jev o local como principal); queda como defensa.
-  if (cl.fuente === 'haiku') return { tipo: regla, motivo: `haiku → ${cl.tipo}: queda la regla` }
-  return { tipo: regla, motivo: cl.detalle ? `respaldo (${cl.detalle}): queda la regla` : null }
 }
 
 /** Cuánto subió la política de verdad, ya con el techo aplicado. */
@@ -71,13 +61,6 @@ export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision
   } else if (regla && regla.tipo !== 'build') {
     tipo = regla.tipo
     motivos.push(`regla ${regla.regla}`)
-    // El clasificador principal (jev o local) decide la familia review: si está seguro, manda él.
-    if (c.decideReviews && REVIEWS.includes(regla.tipo) && !regla.regla.startsWith('subagentType')) {
-      const cl = await c.clasificar({ descripcion: e.descripcion, resumen: resumir(e.prompt), etiquetas: TIPOS })
-      const r = revisarConClasificador(regla.tipo, cl)
-      tipo = r.tipo
-      if (r.motivo) motivos.push(r.motivo)
-    }
   } else {
     motivos.push(regla ? `regla ${regla.regla}` : 'ninguna regla')
     const cl = await c.clasificar({
@@ -93,9 +76,9 @@ export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision
 
   // La review recibe su talla antes de fijados, base y política: todo usa el tipo final.
   if (tipo === 'review') {
-    const t = await tallaDeReview(e, c.clasificar)
+    const t = await tallaDeReview(e, c.clasificar, c.decideReviews)
     tipo = t.tipo
-    motivos.push(t.motivo)
+    motivos.push(...t.motivos)
   }
 
   // El fix recibe su talla del primer build de la tarea, por el mismo camino que la review.
