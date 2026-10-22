@@ -21,6 +21,12 @@ describe('System One', () => {
     })
   })
 
+  test('con contexto el estado lleva las líneas; vacío o ausente, queda igual que sin contexto', () => {
+    expect(pedidoSystemOne('m', 't', {}, ['a', 'b'])).toEqual({ model: 'm', state: { tarea: 't', contexto: ['a', 'b'] }, questions: { tipo: {} } })
+    expect(pedidoSystemOne('m', 't', {}, [])).toEqual(pedidoSystemOne('m', 't', {}))
+    expect(JSON.stringify(pedidoSystemOne('m', 't', {}, undefined))).toBe('{"model":"m","state":{"tarea":"t"},"questions":{"tipo":{}}}')
+  })
+
   test('lee confidence y, si falta, probabilities[choice]', () => {
     expect(leerSystemOne(systemone('build-large', { confidence: 0.83 }), TALLAS, 'local')).toEqual({ tipo: 'build-large', confianza: 0.83 })
     expect(leerSystemOne(systemone('build-small', { probabilities: { 'build-small': 0.6 } }), TALLAS, 'local')).toEqual({ tipo: 'build-small', confianza: 0.6 })

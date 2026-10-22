@@ -21,6 +21,15 @@ describe('crearOpenAI', () => {
     expect(cuerpo.messages[0].content.includes('A = build-large')).toBe(true)
   })
 
+  test('propaga el contexto al texto', async () => {
+    const textos: string[] = []
+    const c = crearOpenAI({ post: async b => { textos.push(JSON.parse(b).messages[0].content); return { ok: true, status: 200, text: respuesta('A', 0.9) } }, ahora: reloj, modelo: 'q', umbral: 0.7 })
+    await c({ descripcion: 'Implement Task 1', resumen: RESUMEN, etiquetas: TALLAS, contexto: ['x'] })
+    await c({ descripcion: 'Implement Task 1', resumen: RESUMEN, etiquetas: TALLAS })
+    expect(textos[0].includes('\n\nContexto:\n- x\n\nRespondé solo')).toBe(true)
+    expect(textos[1].includes('Contexto:')).toBe(false)
+  })
+
   test('en la talla, con duda, tira "local dudó"', async () => {
     const c = crearOpenAI({ post: async () => ({ ok: true, status: 200, text: respuesta('B', 0.55) }), ahora: reloj, modelo: 'q', umbral: 0.7 })
     let e = ''

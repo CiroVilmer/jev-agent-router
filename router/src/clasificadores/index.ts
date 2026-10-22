@@ -4,7 +4,7 @@ import { tamanoPorRespaldo } from '../resumen'
 
 export type Clasificacion = { tipo: Tipo; confianza?: number; ms: number; fuente: 'respaldo' | 'haiku' | 'jev' | 'local'; detalle?: string }
 
-export type PedidoClasificacion = { descripcion: string; resumen: Resumen; etiquetas: readonly Tipo[] }
+export type PedidoClasificacion = { descripcion: string; resumen: Resumen; etiquetas: readonly Tipo[]; contexto?: readonly string[] }
 
 export type Clasificador = (p: PedidoClasificacion) => Promise<Clasificacion>
 

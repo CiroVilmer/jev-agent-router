@@ -50,6 +50,15 @@ describe('crearHaiku', () => {
     expect(recibido.includes('Implement Task 11: el compilador · prompt 6.8k chars · 9 archivos · 14 pasos · menciona spec')).toBe(true)
   })
 
+  test('propaga el contexto al texto', async () => {
+    const textos: string[] = []
+    const haiku = crearHaiku(async (texto, etiquetas) => { textos.push(texto); return etiquetas[0] }, reloj)
+    await haiku({ ...PEDIDO, contexto: ['x', 'y'] })
+    await haiku(PEDIDO)
+    expect(textos[0].endsWith('\n\nContexto:\n- x\n- y')).toBe(true)
+    expect(textos[1].includes('Contexto:')).toBe(false)
+  })
+
   test('sin respuesta o con una etiqueta que no se pidió, falla (el tope pasa al respaldo)', async () => {
     const vacio = crearHaiku(async () => undefined, reloj)
     let error = ''

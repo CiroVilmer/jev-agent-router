@@ -43,14 +43,14 @@ export const COMO_DECIDIR_TALLA: readonly string[] = [
 ]
 
 export const DESCRIPCION_TALLA_REVIEW: Record<'review-large' | 'review-small', string> = {
-  'review-large': DESCRIPCION['review-large'],
-  'review-small': DESCRIPCION['review-small'],
+  'review-large': 'Revisar un bloque, una feature, una fase, una integración, una rama o varias tareas; o la review de un build grande.',
+  'review-small': 'Revisar una tarea de un plan, un fix o un cambio acotado; o la review de un build chico.',
 }
 
 export const COMO_DECIDIR_TALLA_REVIEW: readonly string[] = [
-  'Elegí por el alcance de lo que se revisa, no por palabras sueltas.',
-  'review-large: un bloque, una feature, una fase, una integración, una rama o varias tareas; o un cambio que nombra muchos archivos.',
-  'review-small: una tarea de un plan, un fix o un cambio acotado.',
+  'El contexto dice qué build de la misma tarea corrió antes en la sesión: es la mejor pista de la talla.',
+  'Un rango de tareas, o una palabra de alcance (bloque, feature, fase, integración, rama) sin una tarea numerada, indican review-large.',
+  'Sin build ni alcance, decidí por la description y el largo del prompt.',
 ]
 
 // Sin importar valores de otros módulos: bench/ importa este archivo directo desde Node.
@@ -67,10 +67,11 @@ const descripcion = (etiquetas: readonly Tipo[], t: Tipo) =>
 const comoDecidir = (etiquetas: readonly Tipo[]) =>
   esTalla(etiquetas) ? COMO_DECIDIR_TALLA : esTallaReview(etiquetas) ? COMO_DECIDIR_TALLA_REVIEW : COMO_DECIDIR
 
-export function textoParaHaiku(tarea: string, etiquetas: readonly Tipo[]): string {
+export function textoParaHaiku(tarea: string, etiquetas: readonly Tipo[], contexto?: readonly string[]): string {
   const tipos = etiquetas.map(t => `- ${t}: ${descripcion(etiquetas, t)}`).join('\n')
   const guia = comoDecidir(etiquetas).map(l => `- ${l}`).join('\n')
-  return `${PREGUNTA}\n\nTipos:\n${tipos}\n\nCómo decidir:\n${guia}\n\nTarea: ${tarea}`
+  const lineas = contexto && contexto.length > 0 ? `\n\nContexto:\n${contexto.map(l => `- ${l}`).join('\n')}` : ''
+  return `${PREGUNTA}\n\nTipos:\n${tipos}\n\nCómo decidir:\n${guia}\n\nTarea: ${tarea}${lineas}`
 }
 
 export function preguntaJev(etiquetas: readonly Tipo[]) {

@@ -12,8 +12,8 @@ import { aplicarUmbral } from './systemone'
  * confianza sale de los logprobs (0 si el servidor no los devuelve: en la talla decide el respaldo).
  */
 export function crearOpenAI(o: { post: Post; ahora: Reloj; modelo: string; umbral: number }): Clasificador {
-  return async ({ descripcion, resumen, etiquetas }) => {
-    const texto = textoOpenAI(textoParaHaiku(textoResumen(descripcion, resumen), etiquetas), etiquetas)
+  return async ({ descripcion, resumen, etiquetas, contexto }) => {
+    const texto = textoOpenAI(textoParaHaiku(textoResumen(descripcion, resumen), etiquetas, contexto), etiquetas)
     const inicio = await o.ahora()
     const r = await o.post(JSON.stringify(pedidoOpenAI(o.modelo, texto, etiquetas)))
     const ms = (await o.ahora()) - inicio

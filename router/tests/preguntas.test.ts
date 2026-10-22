@@ -41,12 +41,25 @@ describe('preguntas', () => {
       expect(p.criteria['review-small']).toBe(DESCRIPCION_TALLA_REVIEW['review-small'])
       expect(p.instructions.como_decidir).toEqual(COMO_DECIDIR_TALLA_REVIEW)
     }
-    expect(DESCRIPCION_TALLA_REVIEW['review-large']).toBe(DESCRIPCION['review-large'])
-    expect(DESCRIPCION_TALLA_REVIEW['review-small']).toBe(DESCRIPCION['review-small'])
-    expect(COMO_DECIDIR_TALLA_REVIEW[0]).toBe('Elegí por el alcance de lo que se revisa, no por palabras sueltas.')
+    expect(DESCRIPCION_TALLA_REVIEW['review-large']).toBe('Revisar un bloque, una feature, una fase, una integración, una rama o varias tareas; o la review de un build grande.')
+    expect(DESCRIPCION_TALLA_REVIEW['review-small']).toBe('Revisar una tarea de un plan, un fix o un cambio acotado; o la review de un build chico.')
+    expect(COMO_DECIDIR_TALLA_REVIEW).toEqual([
+      'El contexto dice qué build de la misma tarea corrió antes en la sesión: es la mejor pista de la talla.',
+      'Un rango de tareas, o una palabra de alcance (bloque, feature, fase, integración, rama) sin una tarea numerada, indican review-large.',
+      'Sin build ni alcance, decidí por la description y el largo del prompt.',
+    ])
     const t = textoParaHaiku('t', TALLAS_REVIEW)
     expect(t.includes(DESCRIPCION_TALLA_REVIEW['review-large'])).toBe(true)
     for (const l of COMO_DECIDIR_TALLA_REVIEW) expect(t.includes(l)).toBe(true)
     expect(t.includes(COMO_DECIDIR_TALLA[1])).toBe(false)
+  })
+
+  test('el contexto va después de la tarea; sin contexto (o vacío) el texto no cambia', () => {
+    const base = textoParaHaiku('t', TALLAS_REVIEW)
+    expect(textoParaHaiku('t', TALLAS_REVIEW, undefined)).toBe(base)
+    expect(textoParaHaiku('t', TALLAS_REVIEW, [])).toBe(base)
+    expect(textoParaHaiku('t', TALLAS_REVIEW, ['build-large de la misma tarea', 'sin review previa'])).toBe(
+      `${base}\n\nContexto:\n- build-large de la misma tarea\n- sin review previa`,
+    )
   })
 })

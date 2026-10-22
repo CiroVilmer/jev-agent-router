@@ -16,6 +16,15 @@ describe('crearSystemOne', () => {
     expect(JSON.parse(cuerpo).model).toBe('laya')
   })
 
+  test('propaga el contexto al estado; sin contexto el estado es solo la tarea', async () => {
+    const cuerpos: any[] = []
+    const c = crearSystemOne({ post: async b => { cuerpos.push(JSON.parse(b)); return { ok: true, status: 200, text: respuesta('build-large', 0.9) } }, ahora: reloj, modelo: 'laya', umbral: 0.7, fuente: 'local' })
+    await c({ descripcion: 'Implement Task 1', resumen: RESUMEN, etiquetas: TALLAS, contexto: ['x', 'y'] })
+    await c({ descripcion: 'Implement Task 1', resumen: RESUMEN, etiquetas: TALLAS })
+    expect(cuerpos[0].state.contexto).toEqual(['x', 'y'])
+    expect(Object.keys(cuerpos[1].state)).toEqual(['tarea'])
+  })
+
   test('en la talla, con duda, tira "local dudó"; sin regla decide igual', async () => {
     const duda = crearSystemOne({ post: async () => ({ ok: true, status: 200, text: respuesta('build-small', 0.4) }), ahora: reloj, modelo: 'm', umbral: 0.7, fuente: 'local' })
     let e = ''

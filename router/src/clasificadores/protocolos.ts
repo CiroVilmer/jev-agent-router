@@ -6,8 +6,9 @@
  * mensaje igual que producción.
  */
 
-export function pedidoSystemOne(modelo: string, tarea: string, pregunta: unknown) {
-  return { model: modelo, state: { tarea }, questions: { tipo: pregunta } }
+export function pedidoSystemOne(modelo: string, tarea: string, pregunta: unknown, contexto?: readonly string[]) {
+  const state = contexto && contexto.length > 0 ? { tarea, contexto: [...contexto] } : { tarea }
+  return { model: modelo, state, questions: { tipo: pregunta } }
 }
 
 export function leerSystemOne(texto: string, etiquetas: readonly string[], fuente: string): { tipo: string; confianza: number } {
