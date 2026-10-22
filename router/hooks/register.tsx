@@ -37,8 +37,8 @@ import {
 import { historialMarkdown } from '../src/historialMarkdown'
 import { aplicarComando, describirComando, LINEA_ROUTER, OVERRIDES_INICIAL, parsearComando } from '../src/overrides'
 import { lecturaDe, politicaSegunHot, umbralesDe } from '../src/politica'
-import { textoResumen } from '../src/resumen'
-import { tallaBuildDe, tareaDe } from '../src/registro'
+import { resumir, textoResumen } from '../src/resumen'
+import { historialTareaDe, tallaBuildDe, tareaDe } from '../src/registro'
 import { clasificarPorReglas } from '../src/reglas'
 import { formatEscalon, tablaDe } from '../src/taxonomia'
 import { textoLinea } from '../src/ui/linea'
@@ -585,6 +585,7 @@ ${CONVENCION_AGENT}` }
         {
           descripcion: e.description, prompt: e.prompt, subagentType: e.subagentType, modeloPedido: e.model, fork: e.fork,
           tallaBuildDeTarea: tallaBuildDe(subs, tareaDe(e.description)),
+          historialTarea: historialTareaDe(subs, tareaDe(e.description)),
         },
         { overrides, politica, clasificar, decideReviews, tabla },
       )
@@ -603,6 +604,9 @@ ${CONVENCION_AGENT}` }
       // Un subagente que el router no tocó ([pin], /router off, un error) igual entra en las
       // métricas, con el tipo de las reglas, como en la línea base. Un build sin talla queda null.
       const porReglas = e.fork ? null : (clasificarPorReglas(e.description, e.subagentType)?.tipo ?? null)
+      // Sin prompt (un spawn mal formado) no hay resumen: registrar es secundario.
+      let resumen: Subagente['resumen']
+      try { const r = resumir(e.prompt); resumen = { chars: r.chars, archivos: r.archivos } } catch { /* sin resumen */ }
       const sub: Subagente = {
         agentId: resultado.agentId,
         descripcion: e.description,
@@ -619,6 +623,7 @@ ${CONVENCION_AGENT}` }
         fin: null,
         ...(modo ? { modo } : {}),
         toolUseId: e.tool_use_id,
+        ...(resumen ? { resumen } : {}),
       }
       try {
         await update($, subagentesAtom, lista => [...lista, sub].slice(-200))

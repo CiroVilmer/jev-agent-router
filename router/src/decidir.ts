@@ -1,5 +1,6 @@
 import type { Escalon, Modelo, Overrides, Tipo } from '../types'
 import type { Clasificacion, Clasificador } from './clasificadores'
+import type { HistorialTarea } from './registro'
 import { TALLAS } from './clasificadores'
 import { tienePin } from './overrides'
 import type { EstadoPolitica } from './politica'
@@ -18,6 +19,8 @@ export type EntradaDecision = {
   fork: boolean
   /** La talla del último build de la misma tarea en la sesión. */
   tallaBuildDeTarea?: 'build-large' | 'build-small' | null
+  /** El primer build de la misma tarea y si ya se revisó. */
+  historialTarea?: HistorialTarea | null
 }
 
 export type Contexto = { overrides: Overrides; politica: EstadoPolitica; clasificar: Clasificador; tabla?: Tabla; decideReviews: boolean }

@@ -10,14 +10,27 @@ export function tareaDe(descripcion: string): string | null {
   return p[2]!.toLowerCase().slice(0, 60)
 }
 
-/** La talla del último build de la tarea (build-large o build-small), o null si no hay tarea o build. */
+/** La talla del primer build de la tarea (build-large o build-small), o null si no hay tarea o build. */
 export function tallaBuildDe(subs: readonly Subagente[], tarea: string | null): 'build-large' | 'build-small' | null {
+  return historialTareaDe(subs, tarea)?.primerBuild?.tipo ?? null
+}
+
+export type HistorialTarea = {
+  primerBuild: { tipo: 'build-large' | 'build-small'; chars: number; archivos: number } | null
+  revisada: boolean
+}
+
+const REVIEWS: readonly Tipo[] = ['review', 'review-large', 'review-small', 're-review']
+
+/** El primer build de la tarea (con el resumen de su prompt) y si ya tuvo review. Null sin tarea. */
+export function historialTareaDe(subs: readonly Subagente[], tarea: string | null): HistorialTarea | null {
   if (!tarea) return null
-  for (let i = subs.length - 1; i >= 0; i--) {
-    const s = subs[i]!
-    if (s.tarea === tarea && (s.tipo === 'build-large' || s.tipo === 'build-small')) return s.tipo
+  const delaTarea = subs.filter(s => s.tarea === tarea)
+  const build = delaTarea.find(s => s.tipo === 'build-large' || s.tipo === 'build-small')
+  return {
+    primerBuild: build ? { tipo: build.tipo as 'build-large' | 'build-small', chars: build.resumen?.chars ?? 0, archivos: build.resumen?.archivos ?? 0 } : null,
+    revisada: delaTarea.some(s => s.tipo !== null && REVIEWS.includes(s.tipo)),
   }
-  return null
 }
 
 export type ResumenTarea = {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { Subagente } from '../types'
-import { agruparPorTarea, mediana, metricasDe, tallaBuildDe, tareaDe } from '../src/registro'
+import { agruparPorTarea, historialTareaDe, mediana, metricasDe, tallaBuildDe, tareaDe } from '../src/registro'
 
 const MIN = 60_000
 const sub = (c: Partial<Subagente>): Subagente => ({
@@ -149,14 +149,14 @@ describe('mediana', () => {
 })
 
 describe('tallaBuildDe', () => {
-  test('toma el tipo del último build de la tarea, ignorando otros tipos y otras tareas', () => {
+  test('toma el tipo del primer build de la tarea, ignorando otros tipos y otras tareas', () => {
     const subs = [
       sub({ tarea: 'Tarea 3', tipo: 'build-large' }),
       sub({ tarea: 'Tarea 3', tipo: 'build-small' }),
       sub({ tarea: 'Tarea 3', tipo: 'review-large' }),
       sub({ tarea: 'Tarea 4', tipo: 'build-large' }),
     ]
-    expect(tallaBuildDe(subs, 'Tarea 3')).toBe('build-small')
+    expect(tallaBuildDe(subs, 'Tarea 3')).toBe('build-large')
     expect(tallaBuildDe(subs, 'Tarea 4')).toBe('build-large')
   })
   test('sin tarea o sin build es null', () => {
@@ -164,5 +164,29 @@ describe('tallaBuildDe', () => {
     expect(tallaBuildDe(subs, 'Tarea 3')).toBe(null)
     expect(tallaBuildDe(subs, null)).toBe(null)
     expect(tallaBuildDe([], 'Tarea 9')).toBe(null)
+  })
+})
+
+describe('historialTareaDe', () => {
+  test('el primer build con su resumen y si la tarea ya tuvo review', () => {
+    const subs = [
+      sub({ tarea: 'Tarea 3', tipo: 'build-large', resumen: { chars: 6800, archivos: 12 } }),
+      sub({ tarea: 'Tarea 3', tipo: 'review-large' }),
+      sub({ tarea: 'Tarea 3', tipo: 'build-small', resumen: { chars: 300, archivos: 1 } }),
+    ]
+    expect(historialTareaDe(subs, 'Tarea 3')).toEqual({ primerBuild: { tipo: 'build-large', chars: 6800, archivos: 12 }, revisada: true })
+  })
+  test('sin review no está revisada; cuenta review, review-large, review-small y re-review', () => {
+    expect(historialTareaDe([sub({ tarea: 'T', tipo: 'build-small' })], 'T')?.revisada).toBe(false)
+    for (const tipo of ['review', 'review-large', 'review-small', 're-review'] as const) {
+      expect(historialTareaDe([sub({ tarea: 'T', tipo })], 'T')?.revisada).toBe(true)
+    }
+  })
+  test('sin build, primerBuild es null; sin tarea, null', () => {
+    expect(historialTareaDe([sub({ tarea: 'T', tipo: 'review' })], 'T')).toEqual({ primerBuild: null, revisada: true })
+    expect(historialTareaDe([sub({ tarea: 'T', tipo: 'build-large' })], null)).toBe(null)
+  })
+  test('un build sin resumen da chars 0 y archivos 0', () => {
+    expect(historialTareaDe([sub({ tarea: 'T', tipo: 'build-small' })], 'T')?.primerBuild).toEqual({ tipo: 'build-small', chars: 0, archivos: 0 })
   })
 })

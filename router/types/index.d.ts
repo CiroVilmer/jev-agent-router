@@ -55,6 +55,8 @@ export type Subagente = {
   modo?: 'fuego' | 'sobra' | 'normal'
   /** El `tool_use_id` de la llamada a Agent que lo lanzó: une el spawn con su `tool.call`. */
   toolUseId?: string
+  /** El resumen del prompt del spawn (tamaño y archivos), para el historial de la tarea. */
+  resumen?: { chars: number; archivos: number }
 }
 
 export type Pestana = 'curso' | 'metricas' | 'historial'
