@@ -1,0 +1,1733 @@
+{
+ "generado": "2026-10-22T16:01:54.900Z",
+ "casos": [
+  {
+   "id": "r001",
+   "descripcion": "Review Task 16: envío y parche botones",
+   "resumen": {
+    "chars": 4023,
+    "archivos": 16,
+    "pasos": 7,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 16",
+   "proyecto": "proyecto-a",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.5k chars · 19 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r002",
+   "descripcion": "Review Task 17: banco con botones",
+   "resumen": {
+    "chars": 2649,
+    "archivos": 9,
+    "pasos": 6,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 17",
+   "proyecto": "proyecto-a",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 3.4k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 2,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r003",
+   "descripcion": "Review Task 19: oferta sin botones",
+   "resumen": {
+    "chars": 2567,
+    "archivos": 11,
+    "pasos": 5,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 19",
+   "proyecto": "proyecto-a",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.3k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r004",
+   "descripcion": "Review Task 1: esqueleto facturación",
+   "resumen": {
+    "chars": 915,
+    "archivos": 12,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-b",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 5.8k chars · 12 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r005",
+   "descripcion": "Review Task 2: crear hola.txt",
+   "resumen": {
+    "chars": 211,
+    "archivos": 0,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-b",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 97 chars · 0 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r006",
+   "descripcion": "Review Task 1: nodo 18a Atajo",
+   "resumen": {
+    "chars": 3865,
+    "archivos": 12,
+    "pasos": 5,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-c",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 10.1k chars · 17 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r007",
+   "descripcion": "Review Task 4: señal malicioso de Jev",
+   "resumen": {
+    "chars": 2523,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-c",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 5.6k chars · 15 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r008",
+   "descripcion": "Review Task 7-9: historial, repregunta, debounce",
+   "resumen": {
+    "chars": 3018,
+    "archivos": 10,
+    "pasos": 5,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 7",
+   "proyecto": "proyecto-c",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 5.7k chars · 14 archivos)",
+    "Rango de tareas en la description: Task 7-9",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r009",
+   "descripcion": "Review Task 12-13: verificador",
+   "resumen": {
+    "chars": 1947,
+    "archivos": 2,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 12",
+   "proyecto": "proyecto-c",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 5.5k chars · 15 archivos)",
+    "Rango de tareas en la description: Task 12-13",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 2,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r010",
+   "descripcion": "Review Task 1: cobranzas v3 todas",
+   "resumen": {
+    "chars": 2886,
+    "archivos": 2,
+    "pasos": 6,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.8k chars · 18 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r011",
+   "descripcion": "Review Task 2: textos de cobranzas",
+   "resumen": {
+    "chars": 2946,
+    "archivos": 2,
+    "pasos": 5,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.7k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r012",
+   "descripcion": "Review Task 4: fondos y comparación",
+   "resumen": {
+    "chars": 2474,
+    "archivos": 3,
+    "pasos": 4,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.9k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r013",
+   "descripcion": "Review Task 3: saldos v2",
+   "resumen": {
+    "chars": 2657,
+    "archivos": 3,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.8k chars · 22 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r014",
+   "descripcion": "Review Task 5: ventas v2",
+   "resumen": {
+    "chars": 2409,
+    "archivos": 4,
+    "pasos": 5,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.7k chars · 14 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r015",
+   "descripcion": "Review Task 1: consola bajo una ruta",
+   "resumen": {
+    "chars": 2002,
+    "archivos": 11,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r016",
+   "descripcion": "Review Task 2: humo del build /consola",
+   "resumen": {
+    "chars": 2428,
+    "archivos": 3,
+    "pasos": 4,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r017",
+   "descripcion": "Review Task 1: cobranzas v2",
+   "resumen": {
+    "chars": 2397,
+    "archivos": 5,
+    "pasos": 5,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 7.0k chars · 15 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  },
+  {
+   "id": "r018",
+   "descripcion": "Review Task 1: formatearExacto a catalogo",
+   "resumen": {
+    "chars": 2019,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.2k chars · 4 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r019",
+   "descripcion": "Review Task 2: migracion 0026 y registro",
+   "resumen": {
+    "chars": 2324,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.7k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r020",
+   "descripcion": "Review Task 3: reconocer comandos y textos",
+   "resumen": {
+    "chars": 2354,
+    "archivos": 6,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.7k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r021",
+   "descripcion": "Review Task 6: vista de los datos",
+   "resumen": {
+    "chars": 2865,
+    "archivos": 10,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 6",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.6k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r022",
+   "descripcion": "Review Task 5: boton de aclaracion cancelada",
+   "resumen": {
+    "chars": 2066,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.7k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r023",
+   "descripcion": "Review Task 4: worker contesta comandos",
+   "resumen": {
+    "chars": 2866,
+    "archivos": 6,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.1k chars · 12 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r024",
+   "descripcion": "Review Task 7: lectores de la consola",
+   "resumen": {
+    "chars": 2379,
+    "archivos": 6,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 7",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.6k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r025",
+   "descripcion": "Review Task 9: documentacion y AGENTS",
+   "resumen": {
+    "chars": 2630,
+    "archivos": 14,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 9",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r026",
+   "descripcion": "Review Task 8: el chat pinta datos",
+   "resumen": {
+    "chars": 2526,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 8",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.6k chars · 9 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "bloque"
+   }
+  },
+  {
+   "id": "r027",
+   "descripcion": "Review: consola sin urgencia de vencimientos",
+   "resumen": {
+    "chars": 1828,
+    "archivos": 1,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "consola sin urgencia de vencimientos",
+   "proyecto": "proyecto-d",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.6k chars · 16 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: no",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r028",
+   "descripcion": "Review Task 1 (spec + quality)",
+   "resumen": {
+    "chars": 3146,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.4k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r029",
+   "descripcion": "Review Task 2 (spec + quality)",
+   "resumen": {
+    "chars": 2469,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.3k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r030",
+   "descripcion": "Review Task 3 (spec + quality)",
+   "resumen": {
+    "chars": 2149,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.1k chars · 8 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r031",
+   "descripcion": "Review Task 4 (spec + quality)",
+   "resumen": {
+    "chars": 2819,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.2k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r032",
+   "descripcion": "Review Task 5 (spec + quality)",
+   "resumen": {
+    "chars": 2474,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.0k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r033",
+   "descripcion": "Review Task 6 (spec + quality)",
+   "resumen": {
+    "chars": 3173,
+    "archivos": 8,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 6",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.8k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r034",
+   "descripcion": "Review Task 7 (spec + quality)",
+   "resumen": {
+    "chars": 2826,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 7",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.2k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r035",
+   "descripcion": "Review Task 8 (spec + quality)",
+   "resumen": {
+    "chars": 3421,
+    "archivos": 6,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 8",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.6k chars · 12 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r036",
+   "descripcion": "Review Tasks 9-10 (docs)",
+   "resumen": {
+    "chars": 2725,
+    "archivos": 13,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 9",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.8k chars · 23 archivos)",
+    "Rango de tareas en la description: Tasks 9-10",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 2,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r037",
+   "descripcion": "Review Task 1 (spec + quality)",
+   "resumen": {
+    "chars": 2114,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.4k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r038",
+   "descripcion": "Review Task 2 (spec + quality)",
+   "resumen": {
+    "chars": 2207,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.3k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r039",
+   "descripcion": "Review Task 3 (spec + quality)",
+   "resumen": {
+    "chars": 2546,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.1k chars · 8 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r040",
+   "descripcion": "Review Task 4 (spec + quality)",
+   "resumen": {
+    "chars": 2087,
+    "archivos": 8,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.2k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r041",
+   "descripcion": "Implement Task 5: review size by Jev",
+   "resumen": {
+    "chars": 3443,
+    "archivos": 12,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.0k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 3,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "phase"
+   }
+  },
+  {
+   "id": "r042",
+   "descripcion": "Review Task 5 (spec + quality)",
+   "resumen": {
+    "chars": 3049,
+    "archivos": 6,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.0k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "branch"
+   }
+  },
+  {
+   "id": "r043",
+   "descripcion": "Implement Task 6: extract recent reviews",
+   "resumen": {
+    "chars": 4260,
+    "archivos": 12,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 6",
+   "proyecto": "proyecto-e",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.8k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "phase"
+   }
+  },
+  {
+   "id": "r044",
+   "descripcion": "Review Task 1: project scaffold",
+   "resumen": {
+    "chars": 2801,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 3.7k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r045",
+   "descripcion": "Review Task 2: design system",
+   "resumen": {
+    "chars": 2250,
+    "archivos": 3,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.3k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r046",
+   "descripcion": "Review Task 3: i18n routing SEO",
+   "resumen": {
+    "chars": 4293,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.2k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r047",
+   "descripcion": "Review Task 12: contact form backend",
+   "resumen": {
+    "chars": 3025,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 12",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.6k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r048",
+   "descripcion": "Review Task 14: technical SEO headers",
+   "resumen": {
+    "chars": 2897,
+    "archivos": 8,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 14",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.2k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 2,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r049",
+   "descripcion": "Review Task 5: motion primitives",
+   "resumen": {
+    "chars": 3034,
+    "archivos": 9,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.0k chars · 12 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r050",
+   "descripcion": "Review Task 6: visual parity harness",
+   "resumen": {
+    "chars": 3066,
+    "archivos": 3,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 6",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 3.2k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r051",
+   "descripcion": "Review Task 4: shared layout",
+   "resumen": {
+    "chars": 3498,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 4.6k chars · 8 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r052",
+   "descripcion": "Review Task 10: partners page",
+   "resumen": {
+    "chars": 2410,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 10",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 913 chars · 4 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r053",
+   "descripcion": "Review Task 9: success stories",
+   "resumen": {
+    "chars": 2542,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 9",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.2k chars · 4 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r054",
+   "descripcion": "Review Task 8: about page",
+   "resumen": {
+    "chars": 2673,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 8",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.1k chars · 4 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r055",
+   "descripcion": "Review Task 11: solution pages",
+   "resumen": {
+    "chars": 2760,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 11",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.5k chars · 5 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r056",
+   "descripcion": "Review Task 13: contact page",
+   "resumen": {
+    "chars": 3278,
+    "archivos": 6,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 13",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 2.3k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r057",
+   "descripcion": "Review Task 7: home page",
+   "resumen": {
+    "chars": 3516,
+    "archivos": 7,
+    "pasos": 6,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 7",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.7k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r058",
+   "descripcion": "Review post-wave shared fixes batch",
+   "resumen": {
+    "chars": 3331,
+    "archivos": 6,
+    "pasos": 6,
+    "mencionaSpec": true
+   },
+   "tarea": null,
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: no",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r059",
+   "descripcion": "Review Task 15a: hero scroll effect",
+   "resumen": {
+    "chars": 3416,
+    "archivos": 3,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 15a",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 3.6k chars · 5 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r060",
+   "descripcion": "Review Phase2 Task 1: SEO semantics",
+   "resumen": {
+    "chars": 2720,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 3.7k chars · 6 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r061",
+   "descripcion": "Review Phase2 Task 3: deploy artifacts",
+   "resumen": {
+    "chars": 3585,
+    "archivos": 7,
+    "pasos": 5,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.2k chars · 13 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r062",
+   "descripcion": "Review Phase2 Task 2: privacy page",
+   "resumen": {
+    "chars": 3368,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 3.3k chars · 10 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r063",
+   "descripcion": "Review Phase2 Task 6: optional analytics",
+   "resumen": {
+    "chars": 2678,
+    "archivos": 4,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 6",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 3.2k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r064",
+   "descripcion": "Review Phase2 Task 5: robots sitemap",
+   "resumen": {
+    "chars": 2937,
+    "archivos": 5,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 4.0k chars · 12 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r065",
+   "descripcion": "Review Phase2 Task 4: structured data",
+   "resumen": {
+    "chars": 2901,
+    "archivos": 7,
+    "pasos": 0,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 4.6k chars · 8 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r066",
+   "descripcion": "Review Phase2 Task 7: infra documentation",
+   "resumen": {
+    "chars": 3783,
+    "archivos": 10,
+    "pasos": 7,
+    "mencionaSpec": true
+   },
+   "tarea": "Tarea 7",
+   "proyecto": "proyecto-f",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-small (prompt 1.7k chars · 7 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "merge"
+   }
+  },
+  {
+   "id": "r067",
+   "descripcion": "Review Task 1: hero, header, servicio",
+   "resumen": {
+    "chars": 4670,
+    "archivos": 13,
+    "pasos": 3,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 1",
+   "proyecto": "proyecto-g",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r068",
+   "descripcion": "Review Task 2: clientes, por qué, F1",
+   "resumen": {
+    "chars": 5022,
+    "archivos": 12,
+    "pasos": 3,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 2",
+   "proyecto": "proyecto-g",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r069",
+   "descripcion": "Review Task 3: partners, novedades, cierre",
+   "resumen": {
+    "chars": 4860,
+    "archivos": 11,
+    "pasos": 4,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 3",
+   "proyecto": "proyecto-g",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r070",
+   "descripcion": "Review Task 4: transversal peso y ritmo",
+   "resumen": {
+    "chars": 4133,
+    "archivos": 7,
+    "pasos": 5,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-g",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: ninguno",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": 1,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r071",
+   "descripcion": "Review Task 4: news page design fidelity",
+   "resumen": {
+    "chars": 2545,
+    "archivos": 8,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 4",
+   "proyecto": "proyecto-g",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 6.0k chars · 17 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": null
+   }
+  },
+  {
+   "id": "r072",
+   "descripcion": "Review Task 5: news page animations",
+   "resumen": {
+    "chars": 2986,
+    "archivos": 13,
+    "pasos": 0,
+    "mencionaSpec": false
+   },
+   "tarea": "Tarea 5",
+   "proyecto": "proyecto-g",
+   "contexto": [
+    "Build de la misma tarea en esta sesión: build-large (prompt 5.7k chars · 15 archivos)",
+    "Rango de tareas en la description: ninguno",
+    "Nombra una tarea numerada: sí",
+    "Palabra de alcance en la description: ninguna"
+   ],
+   "prompt_revisado": {
+    "tareas": null,
+    "archivos": null,
+    "lineas": null,
+    "alcance": "rama"
+   }
+  }
+ ]
+}
