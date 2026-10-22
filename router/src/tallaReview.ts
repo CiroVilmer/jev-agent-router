@@ -1,5 +1,6 @@
 import type { Clasificador } from './clasificadores'
 import { TALLAS_REVIEW } from './clasificadores'
+import type { HistorialTarea } from './registro'
 import { tareaDe } from './registro'
 import { resumir } from './resumen'
 
@@ -35,11 +36,11 @@ export function alcanceDeReview(descripcion: string): string | null {
 type EntradaTalla = {
   descripcion: string
   prompt: string
-  tallaBuildDeTarea?: 'build-large' | 'build-small' | null
+  historialTarea?: HistorialTarea | null
 }
 
 /**
- * La talla de una review, en este orden: un rango de tareas; el build de la tarea, si hay; las palabras de
+ * La talla de una review, en este orden: un rango de tareas; el primer build de la tarea, si hay; las palabras de
  * alcance, salvo que nombre una tarea numerada; el clasificador.
  */
 export async function tallaDeReview(
@@ -48,9 +49,10 @@ export async function tallaDeReview(
 ): Promise<{ tipo: 'review-large' | 'review-small'; motivo: string }> {
   const rango = rangoDeTareas(e.descripcion)
   if (rango !== null) return { tipo: 'review-large', motivo: `talla por alcance (${rango})` }
-  if (e.tallaBuildDeTarea) {
-    const tipo = e.tallaBuildDeTarea === 'build-large' ? 'review-large' : 'review-small'
-    return { tipo, motivo: `talla del build de ${tareaDe(e.descripcion) ?? 'la tarea'} (${e.tallaBuildDeTarea})` }
+  const build = e.historialTarea?.primerBuild?.tipo
+  if (build) {
+    const tipo = build === 'build-large' ? 'review-large' : 'review-small'
+    return { tipo, motivo: `talla del build de ${tareaDe(e.descripcion) ?? 'la tarea'} (${build})` }
   }
   if (!TAREA_NUMERADA.test(e.descripcion)) {
     const palabra = palabraDeAlcance(e.descripcion)

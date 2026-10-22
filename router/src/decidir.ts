@@ -5,8 +5,10 @@ import { TALLAS } from './clasificadores'
 import { tienePin } from './overrides'
 import type { EstadoPolitica } from './politica'
 import { subir } from './politica'
+import { tareaDe } from './registro'
 import { clasificarPorReglas } from './reglas'
 import { resumir } from './resumen'
+import { esRondaDeArreglo, tallaDeFix } from './tallaFix'
 import { tallaDeReview } from './tallaReview'
 import type { Tabla } from './taxonomia'
 import { BASE, ESCALERA, formatEscalon, TECHO, TIPOS, TOPE } from './taxonomia'
@@ -17,8 +19,6 @@ export type EntradaDecision = {
   subagentType: string
   modeloPedido: string | undefined
   fork: boolean
-  /** La talla del último build de la misma tarea en la sesión. */
-  tallaBuildDeTarea?: 'build-large' | 'build-small' | null
   /** El primer build de la misma tarea y si ya se revisó. */
   historialTarea?: HistorialTarea | null
 }
@@ -64,7 +64,11 @@ export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision
   const motivos: string[] = []
   const regla = clasificarPorReglas(e.descripcion, e.subagentType)
   let tipo: Tipo
-  if (regla && regla.tipo !== 'build') {
+  if (esRondaDeArreglo(regla, e.historialTarea)) {
+    // Un build lanzado sobre una tarea ya revisada es una ronda de arreglo: no hace falta consultar al clasificador.
+    tipo = 'fix'
+    motivos.push(`regla ${regla!.regla}`, `ronda de arreglo de ${tareaDe(e.descripcion) ?? 'la tarea'} (ya revisada)`)
+  } else if (regla && regla.tipo !== 'build') {
     tipo = regla.tipo
     motivos.push(`regla ${regla.regla}`)
     // El clasificador principal (jev o local) decide la familia review: si está seguro, manda él.
@@ -94,9 +98,18 @@ export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision
     motivos.push(t.motivo)
   }
 
+  // El fix recibe su talla del primer build de la tarea, por el mismo camino que la review.
+  if (tipo === 'fix') {
+    const t = tallaDeFix(e.descripcion, e.historialTarea)
+    tipo = t.tipo
+    if (t.motivo !== null) motivos.push(t.motivo)
+  }
+
   let escalon: Escalon
-  // Un `set review` viejo (guardado en el atom antes de las tallas) vale para las dos tallas.
-  const fijado = c.overrides.fijados[tipo] ?? ((tipo === 'review-large' || tipo === 'review-small') ? c.overrides.fijados.review : undefined)
+  // Un `set review` o `set fix` viejo (guardado en el atom antes de las tallas) vale para las dos tallas.
+  const viejo = (tipo === 'review-large' || tipo === 'review-small') ? c.overrides.fijados.review
+    : (tipo === 'fix-large' || tipo === 'fix-small') ? c.overrides.fijados.fix : undefined
+  const fijado = c.overrides.fijados[tipo] ?? viejo
   if (fijado) {
     escalon = fijado
     motivos.push(`fijado con /router: ${formatEscalon(fijado)}`)

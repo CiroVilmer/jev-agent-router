@@ -12,6 +12,7 @@ const FUEGO: EstadoPolitica = { modo: 'fuego', escalones: 2, motivo: '', minutos
 const ctx = (cambios: Partial<Contexto> = {}): Contexto => ({
   overrides: OVERRIDES_INICIAL, politica: NORMAL, clasificar: respaldo, decideReviews: false, ...cambios,
 })
+const hist = (tipo: 'build-large' | 'build-small', revisada = false) => ({ primerBuild: { tipo, chars: 0, archivos: 0 }, revisada })
 const entrada = (cambios: Partial<EntradaDecision> = {}): EntradaDecision => ({
   descripcion: 'Review Task 6 (spec + quality)',
   prompt: 'Revisá la tarea 6.',
@@ -56,7 +57,7 @@ describe('decidir', () => {
   })
 
   test('review-large ya está arriba de todo: la política no lo pasa del tope', async () => {
-    const d = await decidir(entrada({ tallaBuildDeTarea: 'build-large' }), ctx({ politica: FUEGO }))
+    const d = await decidir(entrada({ historialTarea: hist('build-large') }), ctx({ politica: FUEGO }))
     expect(d).toMatchObject({ escalon: { modelo: 'opus', esfuerzo: 'xhigh' } })
   })
 
@@ -224,14 +225,14 @@ describe('talla de la review', () => {
     ({ tipo: tipo as any, ms: 1, fuente: 'jev', ...(confianza === undefined ? {} : { confianza }) })
 
   test('Review Task 3 con build grande: review-large, opus·xhigh', async () => {
-    const d = await decidir(entrada({ descripcion: 'Review Task 3', tallaBuildDeTarea: 'build-large' }), ctx())
+    const d = await decidir(entrada({ descripcion: 'Review Task 3', historialTarea: hist('build-large') }), ctx())
     expect(d).toMatchObject({ tipo: 'review-large', escalon: { modelo: 'opus', esfuerzo: 'xhigh' } })
     expect(d.motivos).toEqual(['regla review', 'talla del build de Tarea 3 (build-large)'])
   })
 
   test('con build chico: review-small, opus·medium, aunque el clasificador diga review-large', async () => {
     const d = await decidir(
-      entrada({ descripcion: 'Review Task 3', tallaBuildDeTarea: 'build-small' }),
+      entrada({ descripcion: 'Review Task 3', historialTarea: hist('build-small') }),
       ctx({ clasificar: dice('review-large', 0.9) }),
     )
     expect(d).toMatchObject({ tipo: 'review-small', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
@@ -266,7 +267,7 @@ describe('talla de la review', () => {
     for (const descripcion of ['Review Task 3: merge sort', 'Review Task 3: branch coverage', 'Review Task 3: feature flag',
       'Review Task 3: integración del hook', 'Review Task 3: Phase-out of X', 'Review Task 3 - 2nd pass',
       'Review Task 3, 2 findings', 'Review Task 3 to 2.0 API', 'Review tarea 3 a 2 columnas']) {
-      const d = await decidir(entrada({ descripcion, tallaBuildDeTarea: 'build-small' }), ctx())
+      const d = await decidir(entrada({ descripcion, historialTarea: hist('build-small') }), ctx())
       expect({ descripcion, tipo: d.tocar && d.tipo }).toEqual({ descripcion, tipo: 'review-small' })
     }
   })
@@ -289,14 +290,14 @@ describe('talla de la review', () => {
   })
 
   test('Review Task 3: merge sort con build grande: review-large por el build', async () => {
-    const d = await decidir(entrada({ descripcion: 'Review Task 3: merge sort', tallaBuildDeTarea: 'build-large' }), ctx())
+    const d = await decidir(entrada({ descripcion: 'Review Task 3: merge sort', historialTarea: hist('build-large') }), ctx())
     expect(d).toMatchObject({ tipo: 'review-large' })
     expect(d.motivos).toEqual(['regla review', 'talla del build de Tarea 3 (build-large)'])
   })
 
   test('el build de una tarea con clave de prefijo también se hereda', async () => {
     const d = await decidir(
-      entrada({ descripcion: 'Code review: payments', tallaBuildDeTarea: 'build-small' }),
+      entrada({ descripcion: 'Code review: payments', historialTarea: hist('build-small') }),
       ctx({ clasificar: dice('review-large', 0.9) }),
     )
     expect(d).toMatchObject({ tipo: 'review-small' })
@@ -305,7 +306,7 @@ describe('talla de la review', () => {
   })
 
   test('con clave de prefijo, el build le gana a la palabra de alcance', async () => {
-    const d = await decidir(entrada({ descripcion: 'Code review: payments feature', tallaBuildDeTarea: 'build-small' }), ctx())
+    const d = await decidir(entrada({ descripcion: 'Code review: payments feature', historialTarea: hist('build-small') }), ctx())
     expect(d).toMatchObject({ tipo: 'review-small' })
     expect(d.motivos[1]).toMatch(/^talla del build de/)
   })
@@ -314,7 +315,7 @@ describe('talla de la review', () => {
     const overrides = { ...OVERRIDES_INICIAL, fijados: { review: { modelo: 'opus' as const, esfuerzo: 'high' as const } } }
     const d = await decidir(entrada(), ctx({ overrides }))
     expect(d).toMatchObject({ tipo: 'review-small', escalon: { modelo: 'opus', esfuerzo: 'high' } })
-    const g = await decidir(entrada({ tallaBuildDeTarea: 'build-large' }), ctx({ overrides }))
+    const g = await decidir(entrada({ historialTarea: hist('build-large') }), ctx({ overrides }))
     expect(g).toMatchObject({ tipo: 'review-large', escalon: { modelo: 'opus', esfuerzo: 'high' } })
   })
 
@@ -335,7 +336,7 @@ describe('talla de la review', () => {
 
   test('rangos de tareas: 3-5 y tareas 3 a 5', async () => {
     for (const descripcion of ['Review Tasks 3-5', 'Review Tareas 3 a 5'])
-      expect(await decidir(entrada({ descripcion, tallaBuildDeTarea: 'build-small' }), ctx())).toMatchObject({ tipo: 'review-large' })
+      expect(await decidir(entrada({ descripcion, historialTarea: hist('build-small') }), ctx())).toMatchObject({ tipo: 'review-large' })
   })
 
   test('Review Tasks 3-5 es review-large', async () => {
@@ -358,8 +359,8 @@ describe('talla de la review', () => {
   test('review-final y re-review no pasan por la talla', async () => {
     let llamadas = 0
     const espia: Clasificador = async () => { llamadas++; return { tipo: 'review-large', ms: 1, fuente: 'jev' } }
-    const f = await decidir(entrada({ descripcion: 'Revisión final', subagentType: 'revisor-final-opus-xhigh', tallaBuildDeTarea: 'build-small' }), ctx({ clasificar: espia }))
-    const r = await decidir(entrada({ descripcion: 'Re-review Task 2 fix round 1', tallaBuildDeTarea: 'build-small' }), ctx({ clasificar: espia }))
+    const f = await decidir(entrada({ descripcion: 'Revisión final', subagentType: 'revisor-final-opus-xhigh', historialTarea: hist('build-small') }), ctx({ clasificar: espia }))
+    const r = await decidir(entrada({ descripcion: 'Re-review Task 2 fix round 1', historialTarea: hist('build-small') }), ctx({ clasificar: espia }))
     expect(f).toMatchObject({ tipo: 'review-final' })
     expect(r).toMatchObject({ tipo: 're-review' })
     expect(llamadas).toBe(0)
@@ -383,5 +384,58 @@ describe('revisarConClasificador con local', () => {
     expect(revisarConClasificador('review', { tipo: 'review-final', confianza: 0.95, ms: 10, fuente: 'local' })).toEqual({ tipo: 'review-final', motivo: 'local → review-final (0.95)' })
     expect(revisarConClasificador('review', { tipo: 'explore', confianza: 0.95, ms: 10, fuente: 'local' })).toEqual({ tipo: 'review', motivo: 'local → explore (0.95): queda la regla' })
     expect(revisarConClasificador('review', { tipo: 'fix', confianza: 0.55, ms: 10, fuente: 'local', detalle: 'sin umbral' })).toEqual({ tipo: 'review', motivo: 'local dudó (0.55): queda la regla' })
+  })
+})
+
+describe('rondas de arreglo y talla del fix', () => {
+  const sinConsultar = (): { clasificar: Clasificador; llamadas: () => number } => {
+    let n = 0
+    return { clasificar: async () => { n++; return { tipo: 'build-small', ms: 1, fuente: 'jev' } }, llamadas: () => n }
+  }
+
+  test('un build sobre una tarea ya revisada es fix-large si el primer build fue grande, sin consultar al clasificador', async () => {
+    const e = sinConsultar()
+    const d = await decidir(
+      entrada({ descripcion: 'Implement Task 2: design system', historialTarea: hist('build-large', true) }),
+      ctx({ clasificar: e.clasificar }),
+    )
+    expect(d).toMatchObject({ tipo: 'fix-large', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
+    expect(d.motivos).toEqual(['regla build', 'ronda de arreglo de Tarea 2 (ya revisada)', 'talla del build de Tarea 2 (build-large)'])
+    expect(e.llamadas()).toBe(0)
+  })
+
+  test('Fix Task 5 con primer build chico: fix-small, sonnet·high', async () => {
+    const d = await decidir(entrada({ descripcion: 'Fix Task 5: review findings', historialTarea: hist('build-small') }), ctx())
+    expect(d).toMatchObject({ tipo: 'fix-small', escalon: { modelo: 'sonnet', esfuerzo: 'high' } })
+    expect(d.motivos).toEqual(['regla fix', 'talla del build de Tarea 5 (build-small)'])
+  })
+
+  test('un fix sin historial es fix-small', async () => {
+    const d = await decidir(entrada({ descripcion: 'Fix Task 5: review findings' }), ctx())
+    expect(d).toMatchObject({ tipo: 'fix-small', escalon: { modelo: 'sonnet', esfuerzo: 'high' } })
+  })
+
+  test('con la tarea sin revisar, el build sigue siendo build y consulta la talla', async () => {
+    const e = sinConsultar()
+    const d = await decidir(
+      entrada({ descripcion: 'Implement Task 2: design system', historialTarea: hist('build-large', false) }),
+      ctx({ clasificar: e.clasificar }),
+    )
+    expect(d).toMatchObject({ tipo: 'build-small' })
+    expect(e.llamadas()).toBe(1)
+  })
+
+  test('un set fix viejo (fijados.fix) aplica a fix-large y a fix-small', async () => {
+    const overrides = { ...OVERRIDES_INICIAL, fijados: { fix: { modelo: 'opus' as const, esfuerzo: 'high' as const } } }
+    const g = await decidir(entrada({ descripcion: 'Fix Task 5: x', historialTarea: hist('build-large') }), ctx({ overrides }))
+    const c = await decidir(entrada({ descripcion: 'Fix Task 5: x', historialTarea: hist('build-small') }), ctx({ overrides }))
+    expect(g).toMatchObject({ tipo: 'fix-large', escalon: { modelo: 'opus', esfuerzo: 'high' } })
+    expect(c).toMatchObject({ tipo: 'fix-small', escalon: { modelo: 'opus', esfuerzo: 'high' } })
+  })
+
+  test('el clasificador sin regla que dice fix también recibe talla', async () => {
+    const cl: Clasificador = async () => ({ tipo: 'fix', ms: 1, fuente: 'jev' })
+    const d = await decidir(entrada({ descripcion: 'Real data for Inicio', historialTarea: hist('build-large') }), ctx({ clasificar: cl }))
+    expect(d).toMatchObject({ tipo: 'fix-large' })
   })
 })

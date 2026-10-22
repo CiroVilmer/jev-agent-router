@@ -232,6 +232,22 @@ describe('register', () => {
     expect(esfuerzo).toBe('medium')
   })
 
+  test('una ronda de arreglo: el historial de spawns reales (build grande, review, build otra vez) da fix-large en opus·medium', async ($, on) => {
+    mock.clock(on, { now: AHORA })
+    mock.store(on)
+    let modelo: string | undefined
+    let nfx = 0
+    on('agent.spawn', async (_$, e) => { modelo = e.model; return { model: e.model ?? 'inherit', agentId: `ag-fx-${nfx++}` } })
+    await $.agent.spawn({ ...SPAWN, description: 'Implement Task 2: design system', prompt: 'a'.repeat(6000) })
+    await $.agent.spawn({ ...SPAWN, tool_use_id: 'tu-2', description: 'Review Task 2: design system', prompt: 'Revisá.', model: undefined })
+    await $.agent.spawn({ ...SPAWN, tool_use_id: 'tu-3', description: 'Implement Task 2: design system', prompt: 'Arreglá los hallazgos.', model: undefined })
+    expect(modelo).toBe('opus')
+    const ui = await $.ui.mount({ plugin: 'agent-router', surface: 'terminal', component: 'Pane', requestId: 'router', props: { ...PANE_PROPS, bodyColumns: 300 } })
+    expect(await ui.find({ text: /ronda de arreglo de Tarea 2 \(ya revisada\) · talla del build de Tarea 2 \(build-large\)/ })).toBeDefined()
+    expect(await ui.find({ text: /Implement Task 2: design system · fix-large · inherit → opus·medium/ })).toBeDefined()
+    await ui.unmount()
+  })
+
   test('el system prompt suma la línea del router', async ($, on) => {
     on('prompt.compose', async () => ({ sections: [{ id: 'intro', text: 'Hola', scope: 'shared' as const }] }))
     const r = await $.prompt.compose({

@@ -38,7 +38,7 @@ import { historialMarkdown } from '../src/historialMarkdown'
 import { aplicarComando, describirComando, LINEA_ROUTER, OVERRIDES_INICIAL, parsearComando } from '../src/overrides'
 import { lecturaDe, politicaSegunHot, umbralesDe } from '../src/politica'
 import { resumir, textoResumen } from '../src/resumen'
-import { historialTareaDe, tallaBuildDe, tareaDe } from '../src/registro'
+import { historialTareaDe, tareaDe } from '../src/registro'
 import { clasificarPorReglas } from '../src/reglas'
 import { formatEscalon, tablaDe } from '../src/taxonomia'
 import { textoLinea } from '../src/ui/linea'
@@ -584,7 +584,6 @@ ${CONVENCION_AGENT}` }
       decision = await decidir(
         {
           descripcion: e.description, prompt: e.prompt, subagentType: e.subagentType, modeloPedido: e.model, fork: e.fork,
-          tallaBuildDeTarea: tallaBuildDe(subs, tareaDe(e.description)),
           historialTarea: historialTareaDe(subs, tareaDe(e.description)),
         },
         { overrides, politica, clasificar, decideReviews, tabla },
