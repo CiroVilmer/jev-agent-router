@@ -256,8 +256,44 @@
     },
     "modeloFix": {
       "type": "string",
-      "title": "Modelo: fix",
-      "description": "Modelo·esfuerzo base para arreglo de hallazgos (fix). \"por defecto\" usa el del router (sonnet·high). Con el modo hot, la política sube desde acá",
+      "title": "Modelo: fix (legado)",
+      "description": "Legado: aplica a fix-large y fix-small si no se eligieron por separado. \"por defecto\" usa el del router. Con el modo hot, la política sube desde acá",
+      "options": [
+        "por defecto",
+        "haiku·low",
+        "haiku·medium",
+        "haiku·high",
+        "sonnet·low",
+        "sonnet·medium",
+        "sonnet·high",
+        "opus·medium",
+        "opus·high",
+        "opus·xhigh"
+      ],
+      "default": "por defecto"
+    },
+    "modeloFixLarge": {
+      "type": "string",
+      "title": "Modelo: fix-large",
+      "description": "Modelo·esfuerzo base para arreglar un build grande (fix-large). \"por defecto\" usa el del router (opus·medium). Con el modo hot, la política sube desde acá",
+      "options": [
+        "por defecto",
+        "haiku·low",
+        "haiku·medium",
+        "haiku·high",
+        "sonnet·low",
+        "sonnet·medium",
+        "sonnet·high",
+        "opus·medium",
+        "opus·high",
+        "opus·xhigh"
+      ],
+      "default": "por defecto"
+    },
+    "modeloFixSmall": {
+      "type": "string",
+      "title": "Modelo: fix-small",
+      "description": "Modelo·esfuerzo base para arreglar un build chico o sin build (fix-small). \"por defecto\" usa el del router (sonnet·high). Con el modo hot, la política sube desde acá",
       "options": [
         "por defecto",
         "haiku·low",

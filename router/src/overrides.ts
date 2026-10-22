@@ -98,7 +98,7 @@ export function parsearComando(args: string): Comando {
     case 'set':
     case 'fijar': {
       const [tipo, ...escalonTexto] = resto
-      const validos: readonly string[] = [...TIPOS_FINALES, 'review']
+      const validos: readonly string[] = [...TIPOS_FINALES, 'review', 'fix']
       if (tipo === undefined || !validos.includes(tipo.toLowerCase())) {
         return { accion: 'error', mensaje: `Tipo no válido: ${tipo ?? '(vacío)'}. Tipos: ${validos.join(', ')}` }
       }
@@ -144,6 +144,9 @@ export function aplicarComando(o: Overrides, c: Comando): Overrides {
       if (c.tipo === 'review') {
         return { ...o, fijados: { ...o.fijados, 'review-large': c.escalon, 'review-small': c.escalon } }
       }
+      if (c.tipo === 'fix') {
+        return { ...o, fijados: { ...o.fijados, 'fix-large': c.escalon, 'fix-small': c.escalon } }
+      }
       return { ...o, fijados: { ...o.fijados, [c.tipo]: c.escalon } }
     default:
       return o
@@ -163,6 +166,9 @@ export function describirComando(c: Comando): string {
     case 'fijar':
       if (c.tipo === 'review') {
         return `Router: review-large y review-small quedan fijados en ${formatEscalon(c.escalon)} para esta sesión.`
+      }
+      if (c.tipo === 'fix') {
+        return `Router: fix-large y fix-small quedan fijados en ${formatEscalon(c.escalon)} para esta sesión.`
       }
       return `Router: ${c.tipo} queda fijado en ${formatEscalon(c.escalon)} para esta sesión.`
     case 'error':

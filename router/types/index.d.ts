@@ -7,6 +7,8 @@ export type Tipo =
   | 'build-large'
   | 'build-small'
   | 'fix'
+  | 'fix-large'
+  | 'fix-small'
   | 'explore'
   | 'research'
   | 'write'

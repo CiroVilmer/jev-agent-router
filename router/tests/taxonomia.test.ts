@@ -79,7 +79,7 @@ describe('tabla de /config', () => {
 
   test('las opciones son "por defecto" más los escalones de la escalera, una por tipo', () => {
     expect(OPCIONES_MODELO).toEqual(['por defecto', ...ESCALERA.map(formatEscalon)])
-    expect(Object.keys(OPCION_DE_TIPO).sort()).toEqual([...TIPOS, 'review-large', 'review-small'].sort())
+    expect(Object.keys(OPCION_DE_TIPO).sort()).toEqual([...TIPOS, 'review-large', 'review-small', 'fix-large', 'fix-small'].sort())
     expect(OPCION_DE_TIPO['review-large']).toBe('modeloReviewLarge')
     expect(OPCION_DE_TIPO['review-small']).toBe('modeloReviewSmall')
     expect(OPCION_DE_TIPO['review-final']).toBe('modeloReviewFinal')
@@ -90,8 +90,8 @@ describe('tabla de /config', () => {
 describe('review-large y review-small', () => {
   const de = (t: ReturnType<typeof tablaDe>, tipo: 'review-large' | 'review-small') => formatEscalon(ESCALERA[t.base[tipo]]!)
 
-  test('TIPOS_FINALES tiene 10 tipos y no incluye review', () => {
-    expect(TIPOS_FINALES).toHaveLength(10)
+  test('TIPOS_FINALES tiene 11 tipos y no incluye review', () => {
+    expect(TIPOS_FINALES).toHaveLength(11)
     expect(TIPOS_FINALES).not.toContain('review')
     expect(TIPOS_FINALES).toContain('review-large')
     expect(TIPOS_FINALES).toContain('review-small')
@@ -115,4 +115,19 @@ describe('review-large y review-small', () => {
     expect(de(t, 'review-large')).toBe('opus·high')
     expect(de(t, 'review-small')).toBe('sonnet·high')
   })
+})
+
+test('fix-large y fix-small: base, opciones y legado modeloFix', () => {
+  expect(BASE['fix-large']).toBe(6)
+  expect(BASE['fix-small']).toBe(5)
+  expect(TIPOS_FINALES.includes('fix-large')).toBe(true)
+  expect(TIPOS_FINALES.includes('fix-small')).toBe(true)
+  expect(TIPOS_FINALES.includes('fix')).toBe(false)
+  expect(OPCION_DE_TIPO['fix-large']).toBe('modeloFixLarge')
+  const legado = tablaDe({ modeloFix: 'opus·high' })
+  expect(legado.base['fix-large']).toBe(7)
+  expect(legado.base['fix-small']).toBe(7)
+  const separado = tablaDe({ modeloFix: 'opus·high', modeloFixSmall: 'sonnet·medium' })
+  expect(separado.base['fix-small']).toBe(4)
+  expect(separado.base['fix-large']).toBe(7)
 })

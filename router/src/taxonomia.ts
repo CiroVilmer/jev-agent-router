@@ -6,7 +6,7 @@ export const TIPOS: readonly Tipo[] = [
 
 /** Los tipos que el router asigna al final: `review` se parte en review-large y review-small. */
 export const TIPOS_FINALES: readonly Tipo[] = [
-  'review-final', 'review-large', 'review-small', 're-review', 'build-large', 'build-small', 'fix', 'explore', 'research', 'write',
+  'review-final', 'review-large', 'review-small', 're-review', 'build-large', 'build-small', 'fix-large', 'fix-small', 'explore', 'research', 'write',
 ]
 
 export const ESCALERA: readonly Escalon[] = [
@@ -33,6 +33,8 @@ export const BASE: Record<Tipo, number> = {
   'build-large': 6,
   'build-small': 4,
   fix: 5,
+  'fix-large': 6,
+  'fix-small': 5,
   // Haiku 5.5: en low saltea búsquedas y checks; medium para explorar, high para redactar.
   explore: 1,
   research: 4,
@@ -73,6 +75,8 @@ export const OPCION_DE_TIPO: Record<Tipo, string> = {
   'build-large': 'modeloBuildLarge',
   'build-small': 'modeloBuildSmall',
   fix: 'modeloFix',
+  'fix-large': 'modeloFixLarge',
+  'fix-small': 'modeloFixSmall',
   explore: 'modeloExplore',
   research: 'modeloResearch',
   write: 'modeloWrite',
@@ -92,10 +96,12 @@ export function tablaDe(options: Readonly<Record<string, unknown>>): Tabla {
   const base = { ...BASE }
   const indiceDe = (v: unknown) =>
     typeof v === 'string' ? ESCALERA.findIndex(e => formatEscalon(e) === v.trim().toLowerCase()) : -1
-  for (const tipo of [...TIPOS, 'review-large', 'review-small'] as const) {
+  for (const tipo of [...TIPOS, 'review-large', 'review-small', 'fix-large', 'fix-small'] as const) {
     let i = indiceDe(options[OPCION_DE_TIPO[tipo]])
     // modeloReview es legado: vale para las dos tallas si no se eligieron por separado.
     if (i === -1 && (tipo === 'review-large' || tipo === 'review-small')) i = indiceDe(options[OPCION_DE_TIPO.review])
+    // modeloFix, igual: legado para las dos tallas de fix.
+    if (i === -1 && (tipo === 'fix-large' || tipo === 'fix-small')) i = indiceDe(options[OPCION_DE_TIPO.fix])
     if (i !== -1) base[tipo] = i
   }
   const techo: Partial<Record<Tipo, number>> = {}

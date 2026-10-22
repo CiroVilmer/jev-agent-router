@@ -74,11 +74,11 @@ describe('aplicarComando', () => {
 
   test('permitir y fijar se acumulan; reset vuelve al inicio', () => {
     let o = aplicarComando(OVERRIDES_INICIAL, { accion: 'permitir', modelos: ['sonnet', 'opus'] })
-    o = aplicarComando(o, { accion: 'fijar', tipo: 'fix', escalon: { modelo: 'opus', esfuerzo: 'max' } })
+    o = aplicarComando(o, { accion: 'fijar', tipo: 'fix-small', escalon: { modelo: 'opus', esfuerzo: 'max' } })
     expect(o).toEqual({
       activo: true,
       permitidos: ['sonnet', 'opus'],
-      fijados: { fix: { modelo: 'opus', esfuerzo: 'max' } },
+      fijados: { 'fix-small': { modelo: 'opus', esfuerzo: 'max' } },
     })
     expect(aplicarComando(o, { accion: 'reset' })).toEqual(OVERRIDES_INICIAL)
   })
@@ -89,8 +89,8 @@ describe('aplicarComando', () => {
   })
 
   test('describirComando confirma en una línea', () => {
-    expect(describirComando({ accion: 'fijar', tipo: 'fix', escalon: { modelo: 'opus', esfuerzo: 'max' } }))
-      .toBe('Router: fix queda fijado en opus·max para esta sesión.')
+    expect(describirComando({ accion: 'fijar', tipo: 'fix-small', escalon: { modelo: 'opus', esfuerzo: 'max' } }))
+      .toBe('Router: fix-small queda fijado en opus·max para esta sesión.')
     expect(describirComando({ accion: 'fijar', tipo: 'review', escalon: { modelo: 'opus', esfuerzo: 'max' } }))
       .toBe('Router: review-large y review-small quedan fijados en opus·max para esta sesión.')
     expect(describirComando({ accion: 'permitir', modelos: ['sonnet', 'opus'] }))
@@ -219,4 +219,15 @@ describe('set con review-large y review-small', () => {
     const o = aplicarComando(OVERRIDES_INICIAL, { accion: 'fijar', tipo: 'review', escalon: e })
     expect(o.fijados).toEqual({ 'review-large': e, 'review-small': e })
   })
+})
+
+test('set fix fija las dos tallas; se pueden fijar por separado', () => {
+  const c = parsearComando('set fix opus·medium')
+  const o = aplicarComando(OVERRIDES_INICIAL, c)
+  expect(o.fijados['fix-large']).toEqual({ modelo: 'opus', esfuerzo: 'medium' })
+  expect(o.fijados['fix-small']).toEqual({ modelo: 'opus', esfuerzo: 'medium' })
+  expect(describirComando(c)).toBe('Router: fix-large y fix-small quedan fijados en opus·medium para esta sesión.')
+  const s = aplicarComando(OVERRIDES_INICIAL, parsearComando('set fix-small sonnet·high'))
+  expect(s.fijados['fix-small']).toEqual({ modelo: 'sonnet', esfuerzo: 'high' })
+  expect(s.fijados['fix-large']).toBe(undefined)
 })

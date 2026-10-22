@@ -10,6 +10,8 @@ export const DESCRIPCION: Record<Tipo, string> = {
   'build-large': 'Implementar algo grande: varios archivos, integración, diseño o mucha lógica nueva. Suele traer un prompt de más de ~5k caracteres.',
   'build-small': 'Implementar algo chico o mediano y acotado: un cambio mecánico o una pieza bien delimitada. Suele traer un prompt de hasta ~5k caracteres.',
   fix: 'Arreglar hallazgos de una revisión o un bug puntual.',
+  'fix-large': 'Arreglar hallazgos de una revisión o un bug sobre un build grande.',
+  'fix-small': 'Arreglar hallazgos de una revisión o un bug sobre un build chico o sin build.',
   explore: 'Explorar o mapear código existente sin cambiarlo.',
   research: 'Investigar en la web o en documentación y resumir lo encontrado.',
   write: 'Redactar documentación, notas, bitácoras o resúmenes.',
