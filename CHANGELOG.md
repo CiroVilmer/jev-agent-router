@@ -6,6 +6,48 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Fix sizes: `fix` is replaced by `fix-large` (opus·medium) and `fix-small` (sonnet·high). A fix
+  takes the size of the task's first build in the session (`talla del build de Tarea 3
+  (build-large)`); with no build in the session it is `fix-small`.
+- Fix rounds: a build rule on a task that already had a review or re-review in the session
+  becomes a fix without asking the classifier, with the reason `ronda de arreglo de Tarea 3 (ya
+  revisada)`.
+- `/config` options `modeloFixLarge` and `modeloFixSmall`. `modeloFix` stays as a legacy option
+  that applies to both sizes if they aren't chosen separately.
+- `/router set fix <model>·<effort>` sets both sizes; `fix-large` and `fix-small` set each one on
+  its own. A `fix` pin saved before the sizes existed is still honored.
+- Review size by the classifier: with `clasificador: jev` (with a key) or `local`, the classifier
+  decides a review's size and reads four context lines: the build of the same task with its size
+  and summary, the range of tasks, whether a numbered task is named, and the scope word. If it
+  is confident it decides; if it doubts, fails or times out, the order of before decides. When
+  the two disagree, the history adds `el orden decía review-small (…)`.
+- `bench/extraer-reviews-v2.mjs` extracts recent reviews with the router's context (it requires
+  `--privados` or `--privados-archivo` to anonymize; `--indice` is optional and goes outside the
+  repo). `bench/etiquetas-review-v2.json` holds their labels, judged by the size of the reviewed
+  diff (10 or more files, or more than 400 lines, is large), and `bench/review-talla.mjs --v2`
+  measures the order and Jev, with and without the context, against them.
+
+### Changed
+
+- The family re-check is gone: `re-review` and `review-final` by description no longer call the
+  classifier. A description with no rule that the classifier labels `review` makes a second call,
+  for the size.
+- With `clasificador: haiku` or `reglas`, the review size follows the order of before: range of
+  tasks, first build of the task, scope words without a numbered task, then the classifier or
+  `review-small`.
+
+### Results
+
+- On 65 recent reviews labeled by the size of the reviewed diff, the order gets 37 right (56.9%),
+  Jev without context 39 (60.0%) and Jev with context 38 (58.5%). The gate (Jev with context at
+  least as good as the order) passed by one case, which is within noise. Jev was under the 0.7
+  threshold on 47 of the 65. On the earlier 225 reviews, the order gets 96.0% and Jev with
+  context 96.4%, with an approximate context. Neither the order nor Jev sees the size of the
+  diff, which is what the new labels measure, so every option is weak on this question. See
+  [docs/benchmark.md](docs/benchmark.md#review-size).
+
 ## [0.3.0] - 2026-10-16
 
 ### Added

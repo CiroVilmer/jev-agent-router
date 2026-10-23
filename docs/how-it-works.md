@@ -16,11 +16,14 @@ the spawn's `model`. Later, on every `turn.step` of that subagent, it sets the c
    - `fork` subagents inherit the parent's model by definition and are never touched.
 2. **Rules** decide the task type (next section).
 3. **A classifier** runs when the rules aren't enough:
-   - every build, to pick its size;
+   - every build that is not a fix round, to pick its size;
    - no rule matched;
-   - with `clasificador: jev` or `local`, to re-check (and maybe change) a review's type;
-   - a `review` gets its size (`review-large` or `review-small`) from a range of tasks, the task's
-     build, scope words or the classifier (see [Review size](#review-size)).
+   - a `review` gets its size (`review-large` or `review-small`) from the classifier, with the
+     context of its task, or from a range of tasks, the task's first build and scope words (see
+     [Review size](#review-size)).
+
+   A fix never asks the classifier: its size comes from the task's first build (see
+   [Fix rounds](#fix-rounds)).
 4. **The step:** if `/router set <type> <model>·<effort>` pinned this type, that step is used.
    Otherwise the type's base step is used (the router's table, or your `/config` choice), and,
    with hot mode on, the usage policy raises it by 0, 1 or 2, never past the type's cap.
@@ -43,12 +46,12 @@ Otherwise, patterns on the description, in this order (English and Spanish):
 | Order | Pattern (simplified) | Type |
 |---|---|---|
 | 1 | `re-review`, `re-revisión` anywhere | `re-review` |
-| 2 | starts with `fix`, `arregl…`, `correg…` | `fix` |
+| 2 | starts with `fix`, `arregl…`, `correg…` | `fix` (then sized: `fix-large` or `fix-small`) |
 | 3 | `whole-branch`, or `final` next to review/revisión | `review-final` |
 | 4 | `review`, `revis…` anywhere; or starts with `verif…`, `valid…`, `audit…`, `check` | `review` (then sized: `review-large` or `review-small`) |
 | 5 | starts with `research`, `investig…` | `research` |
 | 6 | starts with `explore`, `map`, `relevar` | `explore` |
-| 7 | starts with `implement…`, `task`, `tarea`, `T<n>` | build (size still unknown) |
+| 7 | starts with `implement…`, `task`, `tarea`, `T<n>` | build (size still unknown), or `fix` if the task was already reviewed (see [Fix rounds](#fix-rounds)) |
 | 8 | starts with `write` (except "write … tests/script/code/migration/parser/function"), `redactar`, `documentar`, `escribir`; or `vault` anywhere | `write` |
 
 The exact regular expressions are in [`router/src/reglas.ts`](../router/src/reglas.ts). On the
@@ -79,12 +82,13 @@ Implement Task 11: the compiler · prompt 6.8k chars · 9 archivos · 14 pasos �
   10 or more files, is large.
 - **No rule matched:** any of the 9 types. Here Jev decides even with low confidence, and the
   reason says so: `jev (sin umbral) → review (0.55)`.
-- **Review family, only with `clasificador: jev` and a key, or `clasificador: local`:** if a description rule said
-  `review-final`, `review` or `re-review`, Jev (or the local classifier) is asked with all 9 labels.
-  - If Jev's confidence is at least `jevUmbral` (0.7), Jev decides, even if it changes the type.
-    The one exception: if Jev says `explore` or `write`, the rule stays, so a review never drops
-    to Haiku.
-  - With lower confidence, the rule stays: `jev dudó (0.55): queda la regla`.
+- **Review size:** with `clasificador: jev` (and a key) or `local`, the classifier decides it
+  with four context lines (see [Review size](#review-size)). With `haiku` or `reglas`, the
+  order decides first.
+- **Fix size:** no classifier, the first build of the task decides.
+- A `review-final` or `re-review` rule no longer asks the classifier: it used to re-check the
+  family of reviews, and that check is gone. A description with no rule that the classifier
+  labels `review` does make a second call, for the size.
 - Rules based on `subagent_type` never ask the classifier.
 
 **Fallback.** If the classifier takes longer than `topeMs` (1 s), fails, or isn't configured:
@@ -92,36 +96,78 @@ Implement Task 11: the compiler · prompt 6.8k chars · 9 archivos · 14 pasos �
 - a build is `build-large` when `chars > 5000 || (chars > 3000 && files >= 10)`, otherwise
   `build-small`;
 - a description with no rule is `build-small`;
-- a review's size is `review-small`, when the classifier doubts, fails or times out.
+- a review's size comes from the order (range of tasks, first build, scope words), and then
+  `review-small`, when the classifier doubts, fails or times out;
+- a fix is `fix-small` when the session has no build of its task.
 
 **Shadow mode.** With `sombra: haiku`, `sombra: jev` or `sombra: local`, every time the main classifier runs, the
 other one runs too, in the background (60 s limit, it doesn't affect the decision). Both answers
 are stored (the last 500), and the panel compares them: agreement, p50 and p95, fallbacks.
 
+## Fix rounds
+
+A fix is not a single step either: it is `fix-large` (opus·medium) or `fix-small`
+(sonnet·high). Two things decide it:
+
+1. **Is it a fix round?** If a rule says `build` ("Implement Task 3: …") but the session already
+   ran a review or a re-review of the same task, the build is really the fix after that review.
+   It becomes a `fix` without asking the classifier, and the reasons read
+   `regla build`, `ronda de arreglo de Tarea 3 (ya revisada)`. A description that already says
+   `fix` or `arregl…` is a fix by its own rule.
+2. **Which size?** A fix takes the size of the task's **first build** in the session: a
+   `build-large` gives `fix-large`, a `build-small` gives `fix-small`. The reason is
+   `talla del build de Tarea 3 (build-large)`. With no build of that task in the session, it is
+   `fix-small`, with no size reason.
+
+The first build is the one that counts, not the latest one, so a long chain of fixes keeps the
+size of the work that started the task.
+
 ## Review size
 
 A `review` is not a single step: it is split in two sizes, `review-large` (opus·xhigh) and
-`review-small` (opus·medium). The router decides the size in this order, and the first step that
-applies wins:
+`review-small` (opus·medium). Who decides depends on `clasificador`.
 
-1. **A range of tasks.** If the description names a range ("Review Tasks 3-5"), it is
-   `review-large`. The reason is `talla por alcance (Tasks 3-5)`.
-2. **The build of the same task.** If the session already ran a build of the same task, the review
-   inherits its size: `build-large` gives `review-large`, `build-small` gives `review-small`. The
-   reason is `talla del build de Tarea 3 (build-large)`. The build must come before the review.
+**With `clasificador: jev` (and a key) or `local`**, the classifier decides, with a 2-label
+question and four context lines next to the description:
+
+- the build of the same task in the session (the first one), with its size and summary, or
+  `ninguno`;
+- the range of tasks in the description (`Tasks 3-5`), or `ninguno`;
+- whether the description names a numbered task;
+- the scope word in the description, or `ninguna`.
+
+The System One question names that `contexto` field and says the build is the best clue. If the
+confidence is at least `jevUmbral` (or `localUmbral`), 0.7 by default, the classifier decides:
+`jev → review-large (0.91)`. If it doubts, fails or times out, the order below decides, and the
+reasons carry both: the order's reason and `respaldo (jev dudó (0.62))`. When the classifier is
+confident and disagrees with the order, the history adds `el orden decía review-small (talla
+del build de Tarea 3 (build-small))`, so you can see where they differ.
+
+**With `clasificador: haiku` or `reglas`**, the order decides first, and only if it finds
+nothing, the classifier answers the question with no context (or `review-small`, with `reglas`).
+
+**The order**, where the first step that applies wins:
+
+1. **A range of tasks.** "Review Tasks 3-5" is `review-large`. The reason is
+   `talla por alcance (Tasks 3-5)`.
+2. **The first build of the same task.** If the session already ran a build of the same task,
+   the review inherits its size: `build-large` gives `review-large`, `build-small` gives
+   `review-small`. The reason is `talla del build de Tarea 3 (build-large)`. The build must come
+   before the review.
 3. **Scope words.** If the description doesn't name a numbered task, a scope word makes it
    `review-large`: `bloque`/`block`, `feature`, `fase`/`phase`, `integración`/`integration`,
    `rama`/`branch` or `merge`. With a numbered task ("Review Task 3 of the payments feature"),
    the words don't count. The reason is `talla por alcance (feature)`.
-4. **The classifier.** If nothing above decides, the classifier answers a question with 2 labels
-   (`review-large` or `review-small`). If it doubts, fails, times out or there is no classifier,
-   the review is `review-small`. The reasons are `jev → review-large (0.91)` and
-   `respaldo → review-small`.
+4. **Nothing decides:** `review-small`, with the reason `sin build ni alcance → review-small`.
 
-Only `review` is sized. `review-final` and `re-review` keep their own steps.
+Only `review` is sized. `review-final` and `re-review` keep their own steps, and by description
+they no longer ask the classifier at all.
 
-On the bench (`bench/review-talla.mjs`, 225 labeled reviews), this order gets 96%, with Jev at
-a 0.7 threshold and also with the fallback alone, because most reviews take the build's size (see [benchmark.md](benchmark.md#review-size)). 192 of the 225 are right by construction (the label comes from the same build); on the 33 hand-made ones the policy gets 24 right (72.7%).
+On the bench, the picture is mixed (see [benchmark.md](benchmark.md#review-size)). On 225 older
+reviews the order gets 96.0%, mostly because most reviews take the size of the build of the same
+task. On 65 recent reviews, labeled by the size of the reviewed diff, the order gets 56.9% and
+Jev with context 58.5%, within noise. Neither sees the diff's size, so treat the review size as a
+reasonable guess, not as a measured fact.
 
 ## Base table and the ladder
 
@@ -135,9 +181,9 @@ haiku·low → haiku·medium → haiku·high → sonnet·low → sonnet·medium 
 | Type | Base step | Cap |
 |---|---|---|
 | `review-final`, `review-large` | opus·xhigh | — |
-| `re-review`, `build-large`, `review-small` | opus·medium | — |
+| `re-review`, `build-large`, `review-small`, `fix-large` | opus·medium | — |
 | `build-small`, `research` | sonnet·medium | — |
-| `fix` | sonnet·high | — |
+| `fix-small` | sonnet·high | — |
 | `write` | haiku·high | — |
 | `explore` | haiku·medium | haiku·high |
 
@@ -216,6 +262,7 @@ Data lives in the plugin's store (a JSON file in Claude Code's config folder):
 | `router/hooks/register.tsx` | The only file that knows Claude Code's events, state and store |
 | `router/src/decidir.ts` | The decision pipeline (pure) |
 | `router/src/reglas.ts`, `taxonomia.ts`, `politica.ts`, `overrides.ts` | Rules, ladder and base table, usage policy, `/router` commands |
+| `router/src/tallaReview.ts`, `tallaFix.ts` | Review size (the order and the classifier's context), fix rounds and fix size |
 | `router/src/clasificadores/` | Fallback, Haiku, Jev, local (`systemone.ts`, `openai.ts`, `protocolos.ts`, `urlLocal.ts`), time limit, shadow mode, question texts |
 | `router/src/convencion.ts` | Text added to the Agent tool, and the hint line |
 | `router/src/historial.ts`, `registro.ts`, `ventanas.ts`, `lineaBase.ts` | History, tasks and metrics, 5-hour windows, baseline |

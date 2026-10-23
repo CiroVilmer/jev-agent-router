@@ -18,7 +18,9 @@ The step-by-step guide, with every option of every script, is in Spanish in
 | `extraer.mjs` | Builds `casos.json` from your own `~/.claude/projects` transcripts |
 | `comparar.mjs` | Compares a bench run against the labels and the fallback |
 | `etiquetas-review.json` | The reference size of each review: `{ talla, fuente, seguro, nota? }`. 225 reviews; 33 labeled by hand are marked `seguro: false` |
-| `review-talla.mjs` | Measures the review size policy (range of tasks, build of the same task, scope words, classifier) against those labels. Jev runs only with `JEV_API_KEY` |
+| `review-talla.mjs` | Measures the review size policy (range of tasks, build of the same task, scope words, classifier) against those labels. Jev runs only with `JEV_API_KEY`. With `--v2` it measures recent reviews, with and without the router's context |
+| `extraer-reviews-v2.mjs` | Extracts recent reviews with the router's context from your transcripts, to label them. Needs `--privados` or `--privados-archivo` to anonymize; `--indice` (outside the repo) is optional |
+| `casos-review-v2.json`, `etiquetas-review-v2.json` | The 72 recent reviews and their labels, judged by the size of the reviewed diff. 7 are excluded, 65 count |
 | `analizar-jev-todos.mjs` | Simulates routing policies on the old `jev-todos` runs kept in `corridas/` |
 | `selectores.mjs` | Runs Jev or a local server on the three suites and saves one run file per suite |
 | `informe.mjs` | Compares every selector across the suites: accuracy, latency, calibration, full policy, price |
@@ -90,6 +92,37 @@ Most of the policy's accuracy comes from the build of the same task, not from Je
 reviews have an earlier build of the same task and inherit its size, scope decides 2 more, and the
 classifier decides the other 31. On those 31, Jev at 0.7 gets 22 right (71.0%); the fallback alone
 ends at the same 96.0% overall.
+
+### Review size v2: recent reviews, judged by the diff
+
+The 225 reviews above take their label from the build of the same task, so the build step gets
+most of them right by construction. In phase 8 the label changed: for 72 recent reviews it is the
+size of the diff the review actually read. 10 or more files, or more than 400 changed lines, is
+`review-large`; anything smaller is `review-small`. The user validated the labels: 41 large, 24
+small, and 7 excluded because they have no diff of their own or are not reviews. The context lines the router would have
+passed are in `bench/casos-review-v2.json`, and the full run is in
+`bench/corridas/2026-10-23-review-talla-v2.md`.
+
+`bench/review-talla.mjs --v2` measures three options on the 65 labeled ones, with Jev at 0.7 and
+the order as the fallback when Jev doubts:
+
+| Option | Right | Accuracy |
+|---|---|---|
+| The order (range, first build, scope words, `review-small`) | 37 of 65 | 56.9% |
+| Jev without context | 39 of 65 | 60.0% |
+| Jev with the router's four context lines | 38 of 65 | 58.5% |
+
+- **The gate passed by one case.** The rule for shipping the change was that Jev with context
+  had to be at least as good as the order. It is: 38 against 37. One case is within noise, and
+  the two only disagree on one review.
+- **Jev rarely reaches the threshold.** It was under 0.7 on 47 of the 65 with context (58 without),
+  so on most of them the order decided anyway.
+- **On the 225 older reviews**, the order gets 96.0% and Jev with context 96.4%. That context is
+  approximate: `casos.json` has no session, so the build line uses the nearest earlier build of
+  the same project and task.
+- **All the options are weak on this question.** The labels measure the size of the diff. Neither
+  the order nor Jev sees it: they see the description, the prompt's length and, for the order, the
+  build's size. A build and its review often differ in size, which is why all three sit near 60%.
 
 ## Comparing selectors
 
@@ -208,7 +241,7 @@ What this says:
   so part of the gain may be fitting the bench.
 - **Most of the current policy's gain comes from the fallback.** Phase 5 with the new fallback,
   without Jev on build size or reviews, scores 90.4%: Jev's added value today is deciding, more than accuracy.
-- **33 review size labels are still unvalidated.** The implementer labeled them by hand and they
+- **33 review size labels (the 225 older ones) are still unvalidated.** The implementer labeled them by hand and they
   are marked `seguro: false` until the user checks them. The other 192 take the size from the
   build of the same task, so the build step is right on them by construction: it measures
   coverage, not accuracy.

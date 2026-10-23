@@ -200,6 +200,45 @@ simulada (rango de tareas, build de la misma tarea, palabras de alcance solo si 
 `router/src/tallaReview.ts`: el script lee ese archivo como texto y avisa (`AVISO: …`) si alguno cambió;
 hay que actualizar la copia.
 
+### Reviews recientes con el contexto del router (v2)
+
+Las 225 de arriba toman la talla del build de la misma tarea, así que el paso del build las
+acierta casi por construcción. La v2 mide otra cosa: la talla del **diff que la review leyó**
+(10 o más archivos, o más de 400 líneas, es `review-large`).
+
+1. **Extraer** las reviews recientes, con las cuatro líneas de contexto que vería el router:
+
+   ```
+   node bench/extraer-reviews-v2.mjs (--privados a,b,c | --privados-archivo RUTA) \
+     [--proyectos RUTA] [--desde 2026-10-15] [--indice RUTA]
+   ```
+
+   Los nombres de proyectos y clientes privados son **obligatorios** (`--privados` o
+   `--privados-archivo`, este último fuera del repo, un nombre por línea): sin ellos el script
+   sale con el uso. `--indice` es opcional: escribe, fuera del repo, `{ id: ruta del transcript }`
+   para leer cada review al etiquetar. Guarda la description anonimizada y números del prompt,
+   nunca el prompt, en `bench/casos-review-v2.json`.
+2. **Etiquetar** en `bench/etiquetas-review-v2.json` (`{ id: { talla, seguro, nota?, excluir? } }`)
+   mirando el diff revisado. Las 72 están etiquetadas y el usuario las validó: 41 `review-large`,
+   24 `review-small` y 7 excluidas (sin diff propio o que no son reviews), que no cuentan.
+3. **Medir** (llama a Jev, concurrencia 1; sin `JEV_API_KEY` sale):
+
+   ```
+   JEV_API_KEY=… node bench/review-talla.mjs --v2
+   ```
+
+   Compara el orden de hoy, Jev sin contexto y Jev con contexto (umbral 0.7, respaldo el orden)
+   sobre las 65 recientes, y el orden contra Jev con contexto sobre las 225 viejas. Escribe
+   `bench/corridas/<AAAA-MM-DD>-review-talla-v2.md`.
+
+Resultado (`bench/corridas/2026-10-23-review-talla-v2.md`): en las 65 recientes, el orden
+acierta 37 (56,9%), Jev sin contexto 39 (60,0%) y Jev con contexto 38 (58,5%). La compuerta (Jev
+con contexto, al menos como el orden) pasó por un caso, dentro del ruido. Jev quedó bajo 0,7 en
+47 de las 65. En las 225 viejas, el orden 96,0% y Jev con contexto 96,4%, con un contexto
+aproximado: `casos.json` no tiene sesión, así que la línea del build usa el build anterior más
+cercano del mismo proyecto y la misma tarea. Ni el orden ni Jev ven el tamaño del diff, que es lo
+que miden las etiquetas nuevas: todas las opciones son flojas en esta pregunta.
+
 ## La primera línea del prompt (`primera-linea.mjs`)
 
 ```
