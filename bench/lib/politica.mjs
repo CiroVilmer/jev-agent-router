@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { tareaDe } from '../../router/src/registro.ts'
+import { largoCorto } from '../../router/src/resumen.ts'
 
 export const TALLAS = ['build-large', 'build-small']
 export const TALLAS_REVIEW = ['review-large', 'review-small']
@@ -46,8 +47,8 @@ export function rangoDeTareas(d) {
 }
 
 /**
- * La talla del build del mismo proyecto y la misma tareaDe, como tallaBuildDe del router: el más cercano
- * anterior a la review. El router en vivo solo ve los subagentes que ya corrieron, así que no mira hacia adelante.
+ * El build más cercano anterior a la review, del mismo proyecto y la misma tareaDe. Es una aproximación: el router
+ * usa el primer build de la tarea en la sesión de la review, y casos.json no tiene el campo de sesión.
  */
 export function buildDe(casos, etiquetas, i) {
   const c = casos[i]
@@ -61,8 +62,6 @@ export function tallaBuildDe(casos, etiquetas, i) {
   const b = buildDe(casos, etiquetas, i)
   return b ? etiquetas[b.id].tipo : null
 }
-
-const largoCorto = chars => (chars >= 1000 ? `${(chars / 1000).toFixed(1)}k` : String(chars))
 
 /** Las cuatro líneas de contexto de una review vieja de casos.json, como contextoDeReview del router. */
 export function contextoDeReviewVieja(casos, etiquetas, i) {

@@ -11,6 +11,8 @@ Referencia: la talla del diff revisado. Recientes: bench/etiquetas-review-v2.jso
 | Jev sin contexto (umbral 0.7, respaldo el orden) | 39/65 (60.0%) |
 | Jev con contexto (umbral 0.7, respaldo el orden) | 38/65 (58.5%) |
 
+Nota: las 65 etiquetas no excluidas son todas seguras (validadas por el usuario), así que "todas" es igual a "seguras".
+
 Errores de Jev: sin contexto 0, con contexto 0. Bajo el umbral: sin contexto 58, con contexto 47.
 Jev sin umbral (los errores caen al orden): sin contexto 45/65, con contexto 36/65.
 
@@ -55,6 +57,8 @@ El contexto sale de casos.json con las mismas cuatro líneas (el build: el más 
 |---|---|
 | El orden de hoy | 216/225 (96.0%) |
 | Jev con contexto (umbral 0.7, respaldo el orden) | 217/225 (96.4%) |
+
+Nota: la línea del build aproxima el primer build de la sesión con el build más cercano anterior del mismo proyecto y la misma tarea (casos.json no tiene sesión), así que este número es aproximado.
 
 Errores de Jev: 0. Bajo el umbral: 118.
 

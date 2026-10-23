@@ -36,7 +36,6 @@ const key = process.env.JEV_API_KEY
 // --v2: Jev con y sin el contexto del router contra el orden, sobre las reviews recientes (etiquetas seguras)
 // y sobre las viejas (con el contexto calculado desde casos.json). Concurrencia 1; el respaldo es el orden.
 async function jevV2(tarea, contexto) {
-  const inicio = Date.now()
   try {
     const cuerpo = pedidoSystemOne(JEV_MODELO, tarea, preguntaJev(TALLAS, !!contexto && contexto.length > 0), contexto)
     const r = await fetch(JEV_URL, {
