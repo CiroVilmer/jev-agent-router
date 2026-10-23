@@ -82,9 +82,9 @@ sesión.
   de la misma tarea; las palabras de alcance (feature, fase…), solo si la description no nombra
   una tarea numerada; y por último, chica. El detalle está en
   [cómo funciona](docs/how-it-works.md#review-size).
-- **Las rondas de arreglo también tienen talla.** Un build lanzado sobre una tarea que ya se revisó
+- **Las rondas de arreglo también tienen talla.** Un build relanzado (misma description) sobre una tarea que ya se revisó
   es un fix: toma la talla del primer build de la tarea (`fix-large` o `fix-small`), sin
-  clasificador. El detalle está en [cómo funciona](docs/how-it-works.md#fix-rounds).
+  clasificador. Un plan nuevo que reusa el número de tarea es un build normal. El detalle está en [cómo funciona](docs/how-it-works.md#fix-rounds).
 - **Un clasificador opcional para el resto.** Decide la talla de cada build y, cuando ninguna regla
   matchea, el tipo: [Jev](https://typesafe.ai) (el recomendado), Haiku, o una heurística de
   tamaño. Con Jev o un modelo local, además, decide la talla de las reviews.

@@ -77,8 +77,8 @@ for reviews" in every session.
   doubts, the order decides: a range of tasks ("Tasks 3-5"); the first build of the same task;
   scope words (feature, phase…), only if the description doesn't name a numbered task; and last
   small. Details in [how it works](docs/how-it-works.md#review-size).
-- **Fix rounds get a size too.** A build launched on a task that was already reviewed is a fix: it
-  takes the size of the task's first build (`fix-large` or `fix-small`), with no classifier.
+- **Fix rounds get a size too.** A build relaunched (same description) on a task that was already reviewed is a fix: it
+  takes the size of the task's first build (`fix-large` or `fix-small`), with no classifier. A new plan that reuses the task number is a normal build.
   Details in [how it works](docs/how-it-works.md#fix-rounds).
 - **An optional classifier for the rest.** For every build it picks the size, and when no rule
   matches it picks the type: [Jev](https://typesafe.ai) (recommended), Haiku, or a size heuristic.

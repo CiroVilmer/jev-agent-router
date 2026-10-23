@@ -225,12 +225,12 @@ tamaño del diff, que es lo que miden esas etiquetas: todas las opciones son flo
 ## Rondas de arreglo y talla del fix (fase 8)
 
 `fix` ya no es un tipo final: es `fix-large` (opus·medium) o `fix-small` (sonnet·high). Un build cuya
-tarea ya tuvo una review o re-review en la sesión es una ronda de arreglo: pasa a `fix` sin consultar
+tarea ya tuvo una review o re-review en su ciclo actual y repite la description del primer build del ciclo (el implementador relanzado) es una ronda de arreglo: pasa a `fix` sin consultar
 al clasificador, con el motivo `ronda de arreglo de Tarea 3 (ya revisada)`. Todo fix toma la talla del
 **primer build** de la tarea en la sesión (`talla del build de Tarea 3 (build-large)`); sin build, es
 `fix-small`. En `/config`: `modeloFixLarge` y `modeloFixSmall`; `modeloFix` queda como legado para las
 dos. `/router set fix X` fija las dos tallas y se pueden fijar por separado; un `fijados.fix` viejo se
-respeta. Código: `router/src/tallaFix.ts`, `decidir.ts` y `registro.ts`.
+respeta. Una sesión puede correr varios planes que reinician en "Task 1": un build con otra description que la del primer build abre un **ciclo** nuevo (build normal, sin heredar la review del plan anterior). Código: `router/src/tallaFix.ts`, `decidir.ts` y `registro.ts`.
 
 ## Tipos y base
 
