@@ -201,3 +201,24 @@ documentada como descartada.
 CHANGELOG (*Unreleased*), `docs/how-it-works.md`, `docs/configuration.md`, `docs/benchmark.md`,
 `router/README.md`, los README de la raíz (castellano e inglés) y, al cerrar, la vault (ADR 0024,
 `como-decide-el-router`, bitácora).
+
+## Enmienda (revisión final)
+
+La detección de rondas por número de tarea chocaba con las sesiones que corren varios planes: cada
+plan reinicia en "Task 1", y un "Implement Task 1" del plan B contaba como arreglo del plan A. Sobre
+el historial real del router, de 67 rondas detectables 40 repetían la description exacta del primer
+build de la tarea (rondas reales: el implementador relanzado) y 27 tenían otra description (un plan
+nuevo que reusa el número). Por eso la premisa de las 55 rondas lanzadas como build mezclaba las dos.
+
+Regla de **ciclos de tarea**, que reemplaza a "la tarea ya tuvo una review":
+
+- `historialTareaDe` parte los subagentes de una tarea en ciclos, en orden de spawn. Un build
+  (`build-large` o `build-small`) cuya description (sin espacios en los bordes) difiere de la del
+  primer build del ciclo abre un ciclo nuevo. Los fix y las reviews pertenecen al ciclo en que caen.
+- El historial devuelto es el del ciclo actual: `primerBuild`, `primeraDescripcion` (nuevo) y
+  `revisada` (hay una review en ese ciclo).
+- Una ronda de arreglo es: la regla dice `build`, el ciclo actual está revisado y la description del
+  spawn es igual a `primeraDescripcion`. Con otra description es un build normal (lo dimensiona el
+  clasificador) y abre un ciclo nuevo: no hereda la review del anterior.
+- La talla de reviews y fixes sale del `primerBuild` del ciclo actual.
+- `esRondaDeArreglo` es un predicado de tipo sobre `ResultadoRegla`, así `decidir` no necesita `regla!`.

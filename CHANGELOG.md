@@ -11,8 +11,11 @@ All notable changes to this project are documented here. The format follows
 - Fix sizes: `fix` is replaced by `fix-large` (opus·medium) and `fix-small` (sonnet·high). A fix
   takes the size of the task's first build in the session (`talla del build de Tarea 3
   (build-large)`); with no build in the session it is `fix-small`.
-- Fix rounds: a build rule on a task that already had a review or re-review in the session
-  becomes a fix without asking the classifier, with the reason `ronda de arreglo de Tarea 3 (ya
+- Task cycles: a session that runs several plans (each restarting at "Task 1") no longer mistakes
+  a new plan for a fix round. A build whose description differs from the first build of the task's
+  current cycle starts a new cycle: it is a normal build, and the review and fix sizes read that cycle.
+- Fix rounds: a build rule on a task whose current cycle already had a review or re-review, with
+  the same description as the cycle's first build, becomes a fix without asking the classifier, with the reason `ronda de arreglo de Tarea 3 (ya
   revisada)`.
 - `/config` options `modeloFixLarge` and `modeloFixSmall`. `modeloFix` stays as a legacy option
   that applies to both sizes if they aren't chosen separately.

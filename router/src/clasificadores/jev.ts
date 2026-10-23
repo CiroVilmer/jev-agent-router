@@ -21,8 +21,8 @@ export function leerJev(texto: string, etiquetas: readonly Tipo[]): { tipo: Tipo
   return { tipo: r.tipo as Tipo, confianza: r.confianza }
 }
 
-// El umbral se calibró para la talla de los builds y para las reviews por description (si Jev duda
-// ahí, queda la regla). Cifras: bench/corridas/2026-10-07-1032-comparacion.md y
+// El umbral se calibró para la talla de los builds y para la talla de las reviews por description
+// (si Jev duda ahí, decide el orden: alcance, primer build o respaldo). Cifras: bench/corridas/2026-10-07-1032-comparacion.md y
 // bench/corridas/2026-10-09-1339-jev-todos-analisis.md.
 export function crearJev(post: Post, ahora: Reloj, umbral: number): Clasificador {
   return crearSystemOne({ post, ahora, modelo: JEV_MODELO, umbral, fuente: 'jev' })

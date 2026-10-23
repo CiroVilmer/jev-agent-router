@@ -108,9 +108,10 @@ are stored (the last 500), and the panel compares them: agreement, p50 and p95, 
 A fix is not a single step either: it is `fix-large` (opus·medium) or `fix-small`
 (sonnet·high). Two things decide it:
 
-1. **Is it a fix round?** If a rule says `build` ("Implement Task 3: …") but the session already
-   ran a review or a re-review of the same task, the build is really the fix after that review.
-   It becomes a `fix` without asking the classifier, and the reasons read
+1. **Is it a fix round?** If a rule says `build` ("Implement Task 3: …"), the task's current cycle
+   already had a review or a re-review, and the description is the same as the one of that
+   cycle's first build (Claude relaunched the implementer), the build is really the fix after
+   that review. It becomes a `fix` without asking the classifier, and the reasons read
    `regla build`, `ronda de arreglo de Tarea 3 (ya revisada)`. A description that already says
    `fix` or `arregl…` is a fix by its own rule.
 2. **Which size?** A fix takes the size of the task's **first build** in the session: a
@@ -120,6 +121,15 @@ A fix is not a single step either: it is `fix-large` (opus·medium) or `fix-smal
 
 The first build is the one that counts, not the latest one, so a long chain of fixes keeps the
 size of the work that started the task.
+
+**Task cycles.** One session can run several plans, and each plan restarts at "Task 1". The router
+splits the spawns of a task number into cycles, in spawn order: a build whose description differs
+from the first build of the current cycle starts a new cycle, and a review belongs to the cycle it
+follows. Everything above (is it a fix round, which size, the review's size) reads the **current
+cycle**. So "Implement Task 1: B" after "Implement Task 1: A" and its review is a normal build, sized
+by the classifier, and it does not inherit the review of plan A. Fixes launched as "Fix Task 1: …"
+never start a cycle. In the real history, 40 of 67 detectable rounds repeated the first build's
+description (real rounds) and 27 had a different one (a new plan).
 
 ## Review size
 
@@ -157,7 +167,7 @@ nothing, the classifier answers the question with no context (or `review-small`,
    `review-large`: `bloque`/`block`, `feature`, `fase`/`phase`, `integración`/`integration`,
    `rama`/`branch` or `merge`. With a numbered task ("Review Task 3 of the payments feature"),
    the words don't count. The reason is `talla por alcance (feature)`.
-4. **Nothing decides:** `review-small`, with the reason `sin build ni alcance → review-small`.
+4. **Nothing decides:** with `jev` or `local`, `review-small`, with the reason `sin build ni alcance → review-small`. With `haiku` the classifier decides the size here, and with `reglas` the fallback does (`respaldo → review-small`).
 
 Only `review` is sized. `review-final` and `re-review` keep their own steps, and by description
 they no longer ask the classifier at all.
