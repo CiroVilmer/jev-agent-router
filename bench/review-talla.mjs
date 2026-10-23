@@ -2,13 +2,16 @@
 // cuánto cubren el alcance y el build de la misma tarea y con qué acierto, Jev con las 2 etiquetas
 // (sin umbral y con umbral 0.7) y la política completa de tallaDeReview simulada.
 //   [JEV_API_KEY=…] node bench/review-talla.mjs
+//   JEV_API_KEY=… node bench/review-talla.mjs --v2   (reviews recientes y viejas con el contexto del router; llama a Jev, concurrencia 1)
 // Sin JEV_API_KEY no llama a Jev: la política simula el clasificador `reglas` (siempre review-small).
 // Imprime la tabla y la guarda en bench/corridas/<AAAA-MM-DD>-review-talla.md.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { preguntaJev } from '../router/src/clasificadores/preguntas.ts'
-import { TALLAS_REVIEW as TALLAS, pasosDeReview, politicaTallaReview as politica, avisarSiDiverge } from './lib/politica.mjs'
+import { pedidoSystemOne, leerSystemOne } from '../router/src/clasificadores/protocolos.ts'
+import { textoResumen } from '../router/src/resumen.ts'
+import { TALLAS_REVIEW as TALLAS, pasosDeReview, politicaTallaReview as politica, avisarSiDiverge, ordenDeTallaSinClasificador, contextoDeReviewVieja } from './lib/politica.mjs'
 
 avisarSiDiverge()
 
@@ -29,6 +32,113 @@ const sinRef = casos.filter(c => etiquetas[c.id]?.tipo === 'review' && !ref[c.id
 
 // --- Jev ---
 const key = process.env.JEV_API_KEY
+
+// --v2: Jev con y sin el contexto del router contra el orden, sobre las reviews recientes (etiquetas seguras)
+// y sobre las viejas (con el contexto calculado desde casos.json). Concurrencia 1; el respaldo es el orden.
+async function jevV2(tarea, contexto) {
+  const inicio = Date.now()
+  try {
+    const cuerpo = pedidoSystemOne(JEV_MODELO, tarea, preguntaJev(TALLAS, !!contexto && contexto.length > 0), contexto)
+    const r = await fetch(JEV_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(LIMITE_MS),
+    })
+    const texto = await r.text()
+    if (!r.ok) return { tipo: null, confianza: 0, error: `HTTP ${r.status}` }
+    return { ...leerSystemOne(texto, TALLAS, 'jev'), error: null }
+  } catch (e) {
+    return { tipo: null, confianza: 0, error: String(e?.message ?? e).split(key).join('***') }
+  }
+}
+const pctV2 = (a, n) => (n ? `${((100 * a) / n).toFixed(1)}%` : '—')
+const conUmbral = (j, orden) => (j.tipo && j.confianza >= UMBRAL ? j.tipo : orden)
+function matriz(lista, f) {
+  const m = {}
+  for (const t of TALLAS) for (const p of TALLAS) m[`${t}|${p}`] = 0
+  for (const x of lista) m[`${x.talla}|${f(x)}`]++
+  const ok = lista.filter(x => f(x) === x.talla).length
+  return [
+    '| real \\ predicho | review-large | review-small |', '|---|---|---|',
+    ...TALLAS.map(t => `| ${t} | ${m[`${t}|review-large`]} | ${m[`${t}|review-small`]} |`),
+    '', `Acierto ${ok}/${lista.length} (${pctV2(ok, lista.length)}).`,
+  ]
+}
+async function correrV2() {
+  if (!key) { console.error('--v2 necesita JEV_API_KEY (llama a Jev).'); process.exit(1) }
+  const v2 = JSON.parse(fs.readFileSync(path.join(aqui, 'casos-review-v2.json'), 'utf8')).casos
+  const et2 = JSON.parse(fs.readFileSync(path.join(aqui, 'etiquetas-review-v2.json'), 'utf8'))
+  const nuevos = v2.filter(c => et2[c.id] && !et2[c.id].excluir && et2[c.id].seguro === true).map(c => ({
+    id: c.id, talla: et2[c.id].talla, tarea: textoResumen(c.descripcion, c.resumen), contexto: c.contexto, orden: ordenDeTallaSinClasificador(c),
+  }))
+  const viejos = casos
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => ref[c.id])
+    .map(({ c, i }) => {
+      const contexto = contextoDeReviewVieja(casos, etiquetas, i)
+      return { id: c.id, talla: ref[c.id].talla, tarea: c.tarea, contexto, orden: ordenDeTallaSinClasificador({ contexto }) }
+    })
+  let n = 0
+  const total2 = nuevos.length * 2 + viejos.length
+  for (const x of nuevos) {
+    x.sin = await jevV2(x.tarea, undefined)
+    x.con = await jevV2(x.tarea, x.contexto)
+    n += 2
+    if (n % 20 === 0) console.log(`jev ${n}/${total2}`)
+  }
+  for (const x of viejos) {
+    x.con = await jevV2(x.tarea, x.contexto)
+    if (++n % 50 === 0) console.log(`jev ${n}/${total2}`)
+  }
+  const f = { orden: x => x.orden, sin: x => conUmbral(x.sin, x.orden), con: x => conUmbral(x.con, x.orden) }
+  const acierto = (l, g) => l.filter(x => g(x) === x.talla).length
+  const fila2 = (nombre, l, g) => `| ${nombre} | ${acierto(l, g)}/${l.length} (${pctV2(acierto(l, g), l.length)}) |`
+  const errores = (l, k) => l.filter(x => x[k].error).length
+  const bajo = (l, k) => l.filter(x => x[k].tipo && x[k].confianza < UMBRAL).length
+  const nL = l => `${l.filter(x => x.talla === 'review-large').length} review-large, ${l.filter(x => x.talla === 'review-small').length} review-small`
+  const lineas = [
+    `# Talla de reviews con el contexto del router · ${new Date().toISOString()}`,
+    '',
+    `Jev ${JEV_MODELO}, umbral ${UMBRAL}; por debajo del umbral, con error o con tiempo agotado (${LIMITE_MS / 1000} s) decide el orden de hoy ` +
+      '(rango → build → alcance sin tarea numerada → review-small). Concurrencia 1.',
+    'Referencia: la talla del diff revisado. Recientes: bench/etiquetas-review-v2.json, solo las seguras. Viejas: bench/etiquetas-review.json.',
+    '',
+    `## Reviews recientes seguras (${nuevos.length}: ${nL(nuevos)})`,
+    '',
+    '| Medida | acierta |', '|---|---|',
+    fila2('El orden de hoy', nuevos, f.orden),
+    fila2(`Jev sin contexto (umbral ${UMBRAL}, respaldo el orden)`, nuevos, f.sin),
+    fila2(`Jev con contexto (umbral ${UMBRAL}, respaldo el orden)`, nuevos, f.con),
+    '',
+    `Errores de Jev: sin contexto ${errores(nuevos, 'sin')}, con contexto ${errores(nuevos, 'con')}. Bajo el umbral: sin contexto ${bajo(nuevos, 'sin')}, con contexto ${bajo(nuevos, 'con')}.`,
+    `Jev sin umbral (los errores caen al orden): sin contexto ${acierto(nuevos, x => x.sin.tipo ?? x.orden)}/${nuevos.length}, con contexto ${acierto(nuevos, x => x.con.tipo ?? x.orden)}/${nuevos.length}.`,
+  ]
+  for (const [nombre, g] of [['El orden de hoy', f.orden], ['Jev sin contexto', f.sin], ['Jev con contexto', f.con]]) lineas.push('', `### Matriz: ${nombre} (recientes)`, '', ...matriz(nuevos, g))
+  const celdaJ = j => (j.tipo ? `${j.tipo} ${j.confianza.toFixed(2)}` : j.error)
+  const dis = nuevos.filter(x => f.con(x) !== f.orden(x))
+  lineas.push('', `Recientes donde Jev con contexto y el orden difieren (${dis.length}):`, '', '| id | real | orden | Jev con contexto | Jev sin contexto |', '|---|---|---|---|---|')
+  for (const x of dis) lineas.push(`| ${x.id} | ${x.talla} | ${x.orden} | ${celdaJ(x.con)} | ${celdaJ(x.sin)} |`)
+  lineas.push('', `## Reviews viejas (${viejos.length}: ${nL(viejos)})`, '',
+    'El contexto sale de casos.json con las mismas cuatro líneas (el build: el más cercano anterior de la misma tarea). Las etiquetas manuales no están validadas.', '',
+    '| Medida | acierta |', '|---|---|',
+    fila2('El orden de hoy', viejos, f.orden),
+    fila2(`Jev con contexto (umbral ${UMBRAL}, respaldo el orden)`, viejos, f.con),
+    '', `Errores de Jev: ${errores(viejos, 'con')}. Bajo el umbral: ${bajo(viejos, 'con')}.`)
+  for (const [nombre, g] of [['El orden de hoy', f.orden], ['Jev con contexto', f.con]]) lineas.push('', `### Matriz: ${nombre} (viejas)`, '', ...matriz(viejos, g))
+  const texto = lineas.join('\n') + '\n'
+  console.log(texto)
+  const hoy = new Date()
+  const dos = k => String(k).padStart(2, '0')
+  const salida = path.join(aqui, 'corridas', `${hoy.getFullYear()}-${dos(hoy.getMonth() + 1)}-${dos(hoy.getDate())}-review-talla-v2.md`)
+  fs.mkdirSync(path.dirname(salida), { recursive: true })
+  fs.writeFileSync(salida, texto)
+  console.log(`guardado: ${path.relative(process.cwd(), salida)}`)
+}
+if (process.argv.includes('--v2')) {
+  await correrV2()
+  process.exit(0)
+}
 const jev = new Map()
 if (key) {
   const pregunta = preguntaJev(TALLAS)

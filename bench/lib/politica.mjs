@@ -49,13 +49,42 @@ export function rangoDeTareas(d) {
  * La talla del build del mismo proyecto y la misma tareaDe, como tallaBuildDe del router: el más cercano
  * anterior a la review. El router en vivo solo ve los subagentes que ya corrieron, así que no mira hacia adelante.
  */
-export function tallaBuildDe(casos, etiquetas, i) {
+export function buildDe(casos, etiquetas, i) {
   const c = casos[i]
   const t = tareaDe(c.descripcion)
   if (!t) return null
   const es = b => b.proyecto === c.proyecto && /^build-/.test(etiquetas[b.id]?.tipo ?? '') && tareaDe(b.descripcion) === t
-  for (let j = i - 1; j >= 0; j--) if (es(casos[j])) return etiquetas[casos[j].id].tipo
+  for (let j = i - 1; j >= 0; j--) if (es(casos[j])) return casos[j]
   return null
+}
+export function tallaBuildDe(casos, etiquetas, i) {
+  const b = buildDe(casos, etiquetas, i)
+  return b ? etiquetas[b.id].tipo : null
+}
+
+const largoCorto = chars => (chars >= 1000 ? `${(chars / 1000).toFixed(1)}k` : String(chars))
+
+/** Las cuatro líneas de contexto de una review vieja de casos.json, como contextoDeReview del router. */
+export function contextoDeReviewVieja(casos, etiquetas, i) {
+  const d = casos[i].descripcion
+  const b = buildDe(casos, etiquetas, i)
+  const build = b ? `${etiquetas[b.id].tipo} (prompt ${largoCorto(b.resumen.chars)} chars · ${b.resumen.archivos} archivos)` : 'ninguno'
+  return [
+    `Build de la misma tarea en esta sesión: ${build}`,
+    `Rango de tareas en la description: ${rangoDeTareas(d) ?? 'ninguno'}`,
+    `Nombra una tarea numerada: ${TAREA_NUMERADA.test(d) ? 'sí' : 'no'}`,
+    `Palabra de alcance en la description: ${ALCANCE_AMPLIO.exec(d)?.[0] ?? 'ninguna'}`,
+  ]
+}
+
+/** El orden de hoy sin clasificador, leído del contexto: rango → build → alcance sin tarea numerada → review-small. */
+export function ordenDeTallaSinClasificador(caso) {
+  const [build, rango, numerada, palabra] = caso.contexto
+  if (!rango.endsWith(': ninguno')) return 'review-large'
+  const b = /: (build-(?:large|small)) /.exec(build)
+  if (b) return b[1].replace('build-', 'review-')
+  if (numerada.endsWith(': no') && !palabra.endsWith(': ninguna')) return 'review-large'
+  return 'review-small'
 }
 
 // Los pasos de cada review con etiqueta de talla: su alcance (rango o palabra) y la talla del build de su tarea.
