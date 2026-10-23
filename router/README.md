@@ -68,7 +68,7 @@ regla) y, con `jev` o `local`, también para la talla de las reviews, decide un 
 | `clasificador` | `reglas` | Quién decide: `reglas` (el respaldo, sin modelo), `haiku`, `jev` o `local` (experimental) |
 | `sombra` | `off` | Corre otro clasificador en paralelo, sin afectar la decisión: `off`, `haiku`, `jev` o `local` |
 | `jevApiKey` | (vacío) | La key de Jev (TypeSafe). Se guarda como dato sensible |
-| `jevUmbral` | `0.7` | En la talla de los builds, con menos confianza que esto decide el respaldo. También se aplica a la talla de las reviews cuando el clasificador es Jev: con menos confianza decide el orden (rango de tareas, primer build, palabras de alcance y, si nada decide, `review-small`). Sin regla, decide Jev igual y el motivo lo marca (`sin umbral`). Se acota a [0, 1]. Calibrado en el banco del 2026-10-07 para la talla y, para las reviews, en `bench/corridas/2026-10-09-1339-jev-todos-analisis.md` (0.7 simulado el 2026-10-09) |
+| `jevUmbral` | `0.7` | En la talla de los builds, con menos confianza que esto decide el respaldo. También se aplica a la talla de las reviews cuando el clasificador es Jev: con menos confianza decide el orden (rango de tareas, primer build, palabras de alcance y, si nada decide, `review-small`). Sin regla, decide Jev igual y el motivo lo marca (`sin umbral`). Se acota a [0, 1]. Calibrado en el banco del 2026-10-07 para la talla de los builds; ahora también decide la talla de las reviews, medido en `bench/corridas/2026-10-23-review-talla-v2.md` |
 | `localProtocolo`, `localUrl`, `localModelo`, `localApiKey`, `localUmbral` | `systemone`, —, —, —, `0.7` | El clasificador `local` (experimental, ver abajo) |
 | `topeMs` | `1000` | Si el clasificador tarda más, decide el respaldo. Se acota a [50, 8000] |
 
@@ -76,7 +76,7 @@ regla) y, con `jev` o `local`, también para la talla de las reviews, decide un 
 Sin key, `clasificador: jev` usa Haiku y `sombra: jev` queda desactivada; las dos cosas se
 avisan con un toast.
 
-**Reviews:** con `clasificador: jev` (con key) o `local`, el clasificador decide la talla de cada
+**Reviews:** con `clasificador: jev` (con key) o `local` (con `localUrl` y `localModelo`), el clasificador decide la talla de cada
 review (`review-large` o `review-small`) con cuatro líneas de contexto: el build de la misma tarea con
 su talla y resumen, el rango de tareas, si nombra una tarea numerada y la palabra de alcance. Si está
 seguro (confianza ≥ `jevUmbral`), decide: `jev → review-large (0.91)`; si duda, falla o pasa el tope,
@@ -206,8 +206,9 @@ orden. El orden, donde gana el primer paso que aplica:
 4. **Si nada decide:** `review-small` (con `reglas` o `haiku`, antes responde el clasificador sin contexto).
 
 Los motivos en el historial: `talla por alcance (…)`, `talla del build de Tarea 3 (build-large)`,
-`jev → review-large (0.91)`, `el orden decía review-small (…)`, `respaldo (jev dudó (0.62))` y
-`sin build ni alcance → review-small`.
+`jev → review-large (0.91)`, `el orden decía review-small (…)`, `respaldo (jev dudó (0.62))` o `local dudó`, y
+`sin build ni alcance → review-small` (con jev o local; con `reglas` el motivo es `respaldo → review-small`
+y con `haiku`, `haiku → review-large` o `respaldo (…) → review-small`).
 
 En `/config`: `modeloReviewLarge` (por defecto opus·xhigh) y `modeloReviewSmall` (por defecto
 opus·medium). `modeloReview` queda como legado: aplica a las dos tallas si no se eligieron por
