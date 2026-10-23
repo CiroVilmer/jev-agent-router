@@ -1,0 +1,362 @@
+{
+ "r001": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, mas de 10 archivos y mas de 1000 lineas"
+ },
+ "r002": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 3 archivos pero ~800 lineas en el principal; diff mezclado con otra tarea; validada"
+ },
+ "r003": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, ~7 archivos; un fixture nuevo de ~2300 lineas infla el diff; validada: el cambio a revisar es chico"
+ },
+ "r004": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "12 archivos nuevos de una linea cada uno; contenido trivial; validada: el cambio a revisar es chico"
+ },
+ "r005": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "un archivo de una linea"
+ },
+ "r006": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 9 archivos y ~980 lineas"
+ },
+ "r007": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 14 archivos y ~1100 lineas"
+ },
+ "r008": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "tres tareas, 22 archivos y ~4500 lineas"
+ },
+ "r009": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "dos tareas, 22 archivos y ~9300 lineas"
+ },
+ "r010": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "dos commits, 19 archivos y ~1080 lineas"
+ },
+ "r011": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 8 archivos y ~580 lineas; borde; validada"
+ },
+ "r012": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 5 archivos y ~490 lineas; borde; validada"
+ },
+ "r013": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "dos commits, 16 archivos y ~1100 lineas"
+ },
+ "r014": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "dos commits, 10 archivos y ~760 lineas"
+ },
+ "r015": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "cambio de rama, 21 archivos y ~590 lineas"
+ },
+ "r016": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "prueba de humo del build de una rama entera, sin diff propio; validada: sin diff, se excluye"
+ },
+ "r017": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "un commit, 22 archivos y ~980 lineas"
+ },
+ "r018": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 8 archivos y ~340 lineas"
+ },
+ "r019": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 7 archivos y ~285 lineas"
+ },
+ "r020": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 6 archivos y ~290 lineas"
+ },
+ "r021": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 4 archivos pero ~750 lineas"
+ },
+ "r022": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 3 archivos y ~100 lineas"
+ },
+ "r023": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 13 archivos y ~740 lineas"
+ },
+ "r024": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 11 archivos pero ~270 lineas; borde; validada"
+ },
+ "r025": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea de documentacion, 3 archivos y ~60 lineas"
+ },
+ "r026": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 17 archivos y ~760 lineas"
+ },
+ "r027": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "un commit, 15 archivos y ~620 lineas"
+ },
+ "r028": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 2 archivos y ~200 lineas"
+ },
+ "r029": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 7 archivos y ~200 lineas"
+ },
+ "r030": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 5 archivos y ~90 lineas"
+ },
+ "r031": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 3 archivos y ~240 lineas"
+ },
+ "r032": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 6 archivos y ~260 lineas"
+ },
+ "r033": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 3 archivos y ~170 lineas"
+ },
+ "r034": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 4 archivos y ~200 lineas"
+ },
+ "r035": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 2 archivos y ~250 lineas"
+ },
+ "r036": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "dos tareas de documentacion, ~6 archivos y ~300 lineas; validada"
+ },
+ "r037": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 8 archivos y ~100 lineas"
+ },
+ "r038": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 5 archivos y ~70 lineas"
+ },
+ "r039": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 7 archivos y ~180 lineas"
+ },
+ "r040": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 11 archivos pero ~90 lineas; borde; validada"
+ },
+ "r041": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "implementacion, no review"
+ },
+ "r042": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 10 archivos y ~330 lineas; borde; validada"
+ },
+ "r043": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "implementacion, no review"
+ },
+ "r044": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "andamiaje del proyecto, decenas de archivos"
+ },
+ "r045": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 4 archivos y ~340 lineas"
+ },
+ "r046": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 44 archivos y ~550 lineas"
+ },
+ "r047": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 18 archivos y ~610 lineas"
+ },
+ "r048": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 10 archivos y ~190 lineas; borde; validada"
+ },
+ "r049": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 14 archivos y ~520 lineas"
+ },
+ "r050": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "61 archivos pero 54 son imagenes; ~140 lineas de codigo; validada: el cambio a revisar es chico"
+ },
+ "r051": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 14 archivos y ~1000 lineas"
+ },
+ "r052": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 12 archivos y ~470 lineas"
+ },
+ "r053": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 11 archivos y ~440 lineas; borde; validada"
+ },
+ "r054": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 13 archivos y ~460 lineas"
+ },
+ "r055": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 15 archivos y ~3600 lineas"
+ },
+ "r056": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 15 archivos y ~1000 lineas"
+ },
+ "r057": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 15 archivos y ~1200 lineas"
+ },
+ "r058": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "lote de seis arreglos, 39 archivos"
+ },
+ "r059": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 6 archivos y ~140 lineas"
+ },
+ "r060": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 12 archivos y ~260 lineas"
+ },
+ "r061": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 14 archivos y ~740 lineas"
+ },
+ "r062": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 23 archivos y ~580 lineas"
+ },
+ "r063": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 17 archivos y ~290 lineas"
+ },
+ "r064": {
+  "talla": "review-small",
+  "seguro": true,
+  "nota": "una tarea, 9 archivos y ~120 lineas"
+ },
+ "r065": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea, 13 archivos y ~310 lineas"
+ },
+ "r066": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "una tarea de documentacion, 12 archivos y ~1400 lineas"
+ },
+ "r067": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "revision de diseno de tres secciones, sin diff; alcance poco claro; validada: sin diff, se excluye"
+ },
+ "r068": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "revision de diseno de tres secciones; diff del arbol mezclado; validada: sin diff, se excluye"
+ },
+ "r069": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "revision de diseno de tres secciones, sin diff; alcance poco claro; validada: sin diff, se excluye"
+ },
+ "r070": {
+  "excluir": true,
+  "seguro": true,
+  "nota": "revision transversal de toda la pagina, sin diff; validada: sin diff, se excluye"
+ },
+ "r071": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "pagina nueva completa, mas de 10 componentes"
+ },
+ "r072": {
+  "talla": "review-large",
+  "seguro": true,
+  "nota": "animaciones de una pagina nueva completa, mas de 10 archivos"
+ }
+}
