@@ -67,7 +67,8 @@ sesión.
 | `re-review` | "Re-review Task 6 fix round 2" | Opus · medium |
 | `build-large` | "Implement Task 11: el compilador" | Opus · medium |
 | `build-small` | "Implement Task 5b: fecha como marcador" | Sonnet · medium |
-| `fix` | "Fix Task 3: hallazgos de la review" | Sonnet · high |
+| `fix-large` | "Implement Task 11" otra vez, tras su review | Opus · medium |
+| `fix-small` | "Fix Task 3: hallazgos de la review" | Sonnet · high |
 | `research` | "Research OIDC en Next 16" | Sonnet · medium |
 | `write` | "Write the release notes" | Haiku · high |
 | `explore` | "Explore el camino de ingesta" | Haiku · medium (techo Haiku · high) |
@@ -75,13 +76,18 @@ sesión.
 - **Primero las reglas.** El tipo sale de la `description` del subagente (verbos en castellano e
   inglés) y de su `subagent_type`. Las reglas resuelven solas la mayoría de los subagentes, con
   ~97% de acierto en un banco de 729 subagentes reales.
-- **Las reviews tienen talla.** Una review es grande o chica. El router mira, en este orden: un
-  rango de tareas ("Tasks 3-5"); el build de la misma tarea; las palabras de alcance (feature,
-  fase…), solo si la description no nombra una tarea numerada; y por último el clasificador, que si
-  duda la deja chica. El detalle está en [cómo funciona](docs/how-it-works.md#review-size).
+- **Las reviews tienen talla.** Una review es grande o chica. Con Jev (o un modelo local), decide el
+  clasificador, leyendo el contexto de la tarea: la talla de su build, un rango de tareas, las
+  palabras de alcance. Si duda, decide el orden: un rango de tareas ("Tasks 3-5"); el primer build
+  de la misma tarea; las palabras de alcance (feature, fase…), solo si la description no nombra
+  una tarea numerada; y por último, chica. El detalle está en
+  [cómo funciona](docs/how-it-works.md#review-size).
+- **Las rondas de arreglo también tienen talla.** Un build lanzado sobre una tarea que ya se revisó
+  es un fix: toma la talla del primer build de la tarea (`fix-large` o `fix-small`), sin
+  clasificador. El detalle está en [cómo funciona](docs/how-it-works.md#fix-rounds).
 - **Un clasificador opcional para el resto.** Decide la talla de cada build y, cuando ninguna regla
   matchea, el tipo: [Jev](https://typesafe.ai) (el recomendado), Haiku, o una heurística de
-  tamaño. Con Jev, además, revisa (y puede cambiar) el tipo de las reviews.
+  tamaño. Con Jev o un modelo local, además, decide la talla de las reviews.
 - **Modo hot opcional.** Se prende con `/router hot on`: cerca del reset de la ventana de 5 horas,
   si sobra uso, cada subagente sube uno o dos escalones (⬆️ +1, 🔥 +2). Nunca baja ni bloquea
   nada. Arranca apagado, y tu elección queda guardada.
@@ -194,14 +200,14 @@ constancia, sobre todo cuando otras instrucciones le piden un modelo.
 | `/router on` · `/router off` | Prende o apaga el router en esta sesión |
 | `/router hot on` · `/router hot off` | Prende o apaga el modo hot, para esta sesión y las siguientes (apagado por defecto). `/router hot` dice cómo está |
 | `/router allow sonnet,opus` | Solo usa esos modelos en esta sesión |
-| `/router set review opus·max` | Fija un tipo de tarea en un modelo y esfuerzo para esta sesión, por encima de `/config` y de la política. `review` fija las dos tallas de review |
+| `/router set review opus·max` | Fija un tipo de tarea en un modelo y esfuerzo para esta sesión, por encima de `/config` y de la política. `review` fija las dos tallas de review y `fix` las dos de fix |
 | `/router reset` | Borra el `allow` y el `set` de la sesión |
 | `[pin]` en la description de un subagente | Respeta el modelo que pidió Claude |
 
 Cada decisión queda registrada con sus motivos:
 
 ```
-review-small inherit → opus·medium   "Review Task 7: política de reintentos"  regla review · jev → review (0.98) · talla del build de Tarea 7 (build-small)
+review-small inherit → opus·medium   "Review Task 7: política de reintentos"  regla review · jev → review-small (0.98)
 build-large  inherit → opus·high     "Implement Task 8: guarda de cotización"  regla build · jev → build-large (1.00) · política +1
 write        inherit → haiku·high    "Write Task 11: notas de la sesión"       regla write
 ```
@@ -227,7 +233,7 @@ Se cambia en `/config` → plugins → agent-router, o con `/plugin configure`.
 |---|---|---|
 | `clasificador` | `reglas` | Quién decide cuando las reglas no alcanzan: `reglas` (heurística de tamaño, sin modelo), `haiku`, `jev` o `local` (experimental, tu propio servidor) |
 | `jevApiKey` | — | La key de Jev, guardada como dato sensible. Si falta, se usa la variable de entorno `JEV_API_KEY` |
-| `jevUmbral` | `0.7` | Umbral de confianza de Jev: por debajo, el respaldo decide la talla de un build, en una review queda la regla y la talla de una review es `review-small` |
+| `jevUmbral` | `0.7` | Umbral de confianza de Jev: por debajo, el respaldo decide la talla de un build y el orden (rango, primer build, palabras de alcance) decide la de una review |
 | `topeMs` | `1000` | Tiempo máximo del clasificador. Si tarda más, decide el respaldo (50–8000) |
 | `sombra` | `off` | Modo sombra: corre otro clasificador (`haiku`, `jev` o `local`) en segundo plano y guarda las dos respuestas para comparar |
 | `localProtocolo` · `localUrl` · `localModelo` · `localApiKey` · `localUmbral` | `systemone` · — · — · — · `0.7` | El clasificador `local`, experimental: protocolo (`systemone` u `openai`), endpoint, modelo, key opcional y umbral de confianza (sin calibrar). Ver [docs/configuration.md](docs/configuration.md#local-classifier-experimental) |
@@ -237,10 +243,10 @@ Se cambia en `/config` → plugins → agent-router, o con `/plugin configure`.
 | `avisarAClaude` | `false` | Si el router reasigna un subagente, Claude ve el modelo elegido y el motivo |
 
 **Modelo por tipo de tarea.** Cada tipo tiene su opción (`modeloReviewLarge`, `modeloReviewSmall`,
-`modeloReReview`, `modeloReviewFinal`, `modeloBuildLarge`, `modeloBuildSmall`, `modeloFix`, `modeloExplore`,
+`modeloReReview`, `modeloReviewFinal`, `modeloBuildLarge`, `modeloBuildSmall`, `modeloFixLarge`, `modeloFixSmall`, `modeloExplore`,
 `modeloResearch`, `modeloWrite`). Elegí cualquier escalón de `haiku·low` a `opus·xhigh`, o dejá
 `por defecto` para usar la tabla del router. Con el modo hot prendido, la política sube desde lo
-que elegiste. `modeloReview` es legado: aplica a las dos tallas de review si no las elegís por
+que elegiste. `modeloReview` y `modeloFix` son legado: aplican a las dos tallas si no las elegís por
 separado.
 
 Referencia completa (en inglés): [docs/configuration.md](docs/configuration.md).
@@ -260,8 +266,8 @@ que puede ser un servidor remoto.
 flowchart LR
     A["🤖 Claude lanza<br/>un subagente"] --> B{"🏷️ ¿Qué tipo de<br/>tarea es?"}
     B -->|"Review grande"| C["🧠 Opus · xhigh"]
-    B -->|"Review chica, build grande, re-review"| D["🧠 Opus · medium"]
-    B -->|"Build chico, fix, research"| E["⚡ Sonnet"]
+    B -->|"Review chica, build grande, fix grande, re-review"| D["🧠 Opus · medium"]
+    B -->|"Build chico, fix chico, research"| E["⚡ Sonnet"]
     B -->|"Explore, write"| F["🪶 Haiku"]
     C & D & E & F --> G{"⏰ ¿Modo hot prendido, y tu ventana de 5 horas<br/>se reinicia pronto con uso de sobra?"}
     G -->|"Sí"| H["⬆️ Sube uno o dos<br/>escalones"]

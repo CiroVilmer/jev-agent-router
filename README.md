@@ -63,7 +63,8 @@ for reviews" in every session.
 | `re-review` | "Re-review Task 6 fix round 2" | Opus · medium |
 | `build-large` | "Implement Task 11: the compiler" | Opus · medium |
 | `build-small` | "Implement Task 5b: date marker" | Sonnet · medium |
-| `fix` | "Fix Task 3: review findings" | Sonnet · high |
+| `fix-large` | "Implement Task 11 again" after its review | Opus · medium |
+| `fix-small` | "Fix Task 3: review findings" | Sonnet · high |
 | `research` | "Research OIDC in Next 16" | Sonnet · medium |
 | `write` | "Write the release notes" | Haiku · high |
 | `explore` | "Explore the ingest path" | Haiku · medium (max Haiku · high) |
@@ -71,13 +72,17 @@ for reviews" in every session.
 - **Rules first.** The task type comes from the subagent's `description` (English and Spanish
   verbs) and `subagent_type`. Rules resolve most subagents on their own, with ~97% accuracy on a
   bench of 729 real subagents.
-- **Reviews get a size.** A review is large or small. The router checks, in this order: a range of
-  tasks ("Tasks 3-5"); the build of the same task; scope words (feature, phase…), only if the
-  description doesn't name a numbered task; and last the classifier, which leaves it small if it
-  doubts. Details in [how it works](docs/how-it-works.md#review-size).
+- **Reviews get a size.** A review is large or small. With Jev (or a local model), the classifier
+  decides, reading the task's context: the size of its build, a range of tasks, scope words. If it
+  doubts, the order decides: a range of tasks ("Tasks 3-5"); the first build of the same task;
+  scope words (feature, phase…), only if the description doesn't name a numbered task; and last
+  small. Details in [how it works](docs/how-it-works.md#review-size).
+- **Fix rounds get a size too.** A build launched on a task that was already reviewed is a fix: it
+  takes the size of the task's first build (`fix-large` or `fix-small`), with no classifier.
+  Details in [how it works](docs/how-it-works.md#fix-rounds).
 - **An optional classifier for the rest.** For every build it picks the size, and when no rule
   matches it picks the type: [Jev](https://typesafe.ai) (recommended), Haiku, or a size heuristic.
-  With Jev, it also re-checks (and may change) the type of reviews.
+  With Jev or a local model, it also decides the size of reviews.
 - **Optional hot mode.** Turn it on with `/router hot on`: close to the reset of your 5-hour
   window, with usage to spare, every subagent climbs one or two steps up the ladder (⬆️ +1, 🔥 +2).
   It never lowers anything and never blocks. It starts off, and your choice is saved.
@@ -189,14 +194,14 @@ especially when other instructions ask for a specific model.
 | `/router on` · `/router off` | Turns the router on or off for this session |
 | `/router hot on` · `/router hot off` | Turns hot mode on or off, for this and future sessions (off by default). `/router hot` shows its state |
 | `/router allow sonnet,opus` | Only use these models in this session |
-| `/router set review opus·max` | Sets a task type to a model and effort for this session, above `/config` and the policy. `review` sets both review sizes |
+| `/router set review opus·max` | Sets a task type to a model and effort for this session, above `/config` and the policy. `review` sets both review sizes and `fix` both fix sizes |
 | `/router reset` | Clears this session's `allow` and `set` |
 | `[pin]` in a subagent's description | Keeps the model Claude asked for |
 
 Every decision is recorded with its reasons:
 
 ```
-review-small inherit → opus·medium   "Review Task 7: retry policy"      regla review · jev → review (0.98) · talla del build de Tarea 7 (build-small)
+review-small inherit → opus·medium   "Review Task 7: retry policy"      regla review · jev → review-small (0.98)
 build-large  inherit → opus·high     "Implement Task 8: quote guard"    regla build · jev → build-large (1.00) · política +1
 write        inherit → haiku·high    "Write Task 11: session notes"     regla write
 ```
@@ -226,7 +231,7 @@ Change these in `/config` → plugins → agent-router, or with `/plugin configu
 |---|---|---|
 | `clasificador` | `reglas` | Who decides when rules aren't enough: `reglas` (size heuristic, no model), `haiku`, `jev`, or `local` (experimental, your own server) |
 | `jevApiKey` | — | Jev key, stored as sensitive. Falls back to the `JEV_API_KEY` environment variable |
-| `jevUmbral` | `0.7` | Jev's confidence threshold: below it, the fallback decides a build's size, the rule keeps a review and a review's size is `review-small` |
+| `jevUmbral` | `0.7` | Jev's confidence threshold: below it, the fallback decides a build's size and the order (range, first build, scope words) decides a review's size |
 | `topeMs` | `1000` | Classifier time budget. If it takes longer, the fallback decides (50–8000) |
 | `sombra` | `off` | Shadow mode: runs another classifier (`haiku`, `jev` or `local`) in the background and stores both answers to compare |
 | `localProtocolo` · `localUrl` · `localModelo` · `localApiKey` · `localUmbral` | `systemone` · — · — · — · `0.7` | The experimental `local` classifier: protocol (`systemone` or `openai`), endpoint, model, optional key and confidence threshold (not calibrated). See [docs/configuration.md](docs/configuration.md#local-classifier-experimental) |
@@ -236,10 +241,10 @@ Change these in `/config` → plugins → agent-router, or with `/plugin configu
 | `avisarAClaude` | `false` | When the router reassigns a subagent, Claude sees the chosen model and why |
 
 **Model per task type.** Each type has its own option (`modeloReviewLarge`, `modeloReviewSmall`,
-`modeloReReview`, `modeloReviewFinal`, `modeloBuildLarge`, `modeloBuildSmall`, `modeloFix`, `modeloExplore`,
+`modeloReReview`, `modeloReviewFinal`, `modeloBuildLarge`, `modeloBuildSmall`, `modeloFixLarge`, `modeloFixSmall`, `modeloExplore`,
 `modeloResearch`, `modeloWrite`). Pick any step from `haiku·low` to `opus·xhigh`, or leave
 `por defecto` to keep the router's table. With hot mode on, the policy raises from your choice.
-`modeloReview` is legacy: it applies to both review sizes if you don't choose them separately.
+`modeloReview` and `modeloFix` are legacy: they apply to both sizes if you don't choose them separately.
 
 Full reference: [docs/configuration.md](docs/configuration.md).
 
@@ -258,8 +263,8 @@ can be a remote server.
 flowchart LR
     A["🤖 Claude launches<br/>a subagent"] --> B{"🏷️ What kind of<br/>task is it?"}
     B -->|"Large review"| C["🧠 Opus · xhigh"]
-    B -->|"Small review, big build, re-review"| D["🧠 Opus · medium"]
-    B -->|"Small build, fix, research"| E["⚡ Sonnet"]
+    B -->|"Small review, big build, big fix, re-review"| D["🧠 Opus · medium"]
+    B -->|"Small build, small fix, research"| E["⚡ Sonnet"]
     B -->|"Explore, write"| F["🪶 Haiku"]
     C & D & E & F --> G{"⏰ Hot mode on, and your 5-hour<br/>window resets soon with usage to spare?"}
     G -->|"Yes"| H["⬆️ Go one or two<br/>steps higher"]
