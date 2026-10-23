@@ -55,8 +55,8 @@ describe('crearHaiku', () => {
     const haiku = crearHaiku(async (texto, etiquetas) => { textos.push(texto); return etiquetas[0] }, reloj)
     await haiku({ ...PEDIDO, contexto: ['x', 'y'] })
     await haiku(PEDIDO)
-    expect(textos[0].endsWith('\n\nContexto:\n- x\n- y')).toBe(true)
-    expect(textos[1].includes('Contexto:')).toBe(false)
+    expect(textos[0]!.endsWith('\n\nContexto:\n- x\n- y')).toBe(true)
+    expect(textos[1]!.includes('Contexto:')).toBe(false)
   })
 
   test('sin respuesta o con una etiqueta que no se pidió, falla (el tope pasa al respaldo)', async () => {

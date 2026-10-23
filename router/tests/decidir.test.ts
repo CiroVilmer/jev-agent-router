@@ -12,7 +12,7 @@ const FUEGO: EstadoPolitica = { modo: 'fuego', escalones: 2, motivo: '', minutos
 const ctx = (cambios: Partial<Contexto> = {}): Contexto => ({
   overrides: OVERRIDES_INICIAL, politica: NORMAL, clasificar: respaldo, decideReviews: false, ...cambios,
 })
-const hist = (tipo: 'build-large' | 'build-small', revisada = false) => ({ primerBuild: { tipo, chars: 0, archivos: 0 }, revisada })
+const hist = (tipo: 'build-large' | 'build-small', revisada = false, primeraDescripcion = 'Implement Task 2: design system') => ({ primerBuild: { tipo, chars: 0, archivos: 0 }, primeraDescripcion, revisada })
 const entrada = (cambios: Partial<EntradaDecision> = {}): EntradaDecision => ({
   descripcion: 'Review Task 6 (spec + quality)',
   prompt: 'Revisá la tarea 6.',
@@ -399,6 +399,17 @@ describe('rondas de arreglo y talla del fix', () => {
     expect(d).toMatchObject({ tipo: 'fix-large', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
     expect(d.motivos).toEqual(['regla build', 'ronda de arreglo de Tarea 2 (ya revisada)', 'talla del build de Tarea 2 (build-large)'])
     expect(e.llamadas()).toBe(0)
+  })
+
+  test('un build con otra description que la del primer build del ciclo es un plan nuevo: build normal, el clasificador decide la talla', async () => {
+    const e = sinConsultar()
+    const d = await decidir(
+      entrada({ descripcion: 'Implement Task 2: otro plan', historialTarea: hist('build-large', true) }),
+      ctx({ clasificar: e.clasificar }),
+    )
+    expect(d).toMatchObject({ tipo: 'build-small' })
+    expect(d.motivos.join(' ')).not.toMatch(/ronda de arreglo/)
+    expect(e.llamadas()).toBe(1)
   })
 
   test('Fix Task 5 con primer build chico: fix-small, sonnet·high', async () => {

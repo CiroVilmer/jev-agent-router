@@ -170,11 +170,11 @@ describe('tallaBuildDe', () => {
 describe('historialTareaDe', () => {
   test('el primer build con su resumen y si la tarea ya tuvo review', () => {
     const subs = [
-      sub({ tarea: 'Tarea 3', tipo: 'build-large', resumen: { chars: 6800, archivos: 12 } }),
+      sub({ tarea: 'Tarea 3', tipo: 'build-large', descripcion: 'Implement Task 3', resumen: { chars: 6800, archivos: 12 } }),
       sub({ tarea: 'Tarea 3', tipo: 'review-large' }),
-      sub({ tarea: 'Tarea 3', tipo: 'build-small', resumen: { chars: 300, archivos: 1 } }),
+      sub({ tarea: 'Tarea 3', tipo: 'build-small', descripcion: 'Implement Task 3', resumen: { chars: 300, archivos: 1 } }),
     ]
-    expect(historialTareaDe(subs, 'Tarea 3')).toEqual({ primerBuild: { tipo: 'build-large', chars: 6800, archivos: 12 }, revisada: true })
+    expect(historialTareaDe(subs, 'Tarea 3')).toEqual({ primerBuild: { tipo: 'build-large', chars: 6800, archivos: 12 }, primeraDescripcion: 'Implement Task 3', revisada: true })
   })
   test('sin review no está revisada; cuenta review, review-large, review-small y re-review', () => {
     expect(historialTareaDe([sub({ tarea: 'T', tipo: 'build-small' })], 'T')?.revisada).toBe(false)
@@ -183,10 +183,29 @@ describe('historialTareaDe', () => {
     }
   })
   test('sin build, primerBuild es null; sin tarea, null', () => {
-    expect(historialTareaDe([sub({ tarea: 'T', tipo: 'review' })], 'T')).toEqual({ primerBuild: null, revisada: true })
+    expect(historialTareaDe([sub({ tarea: 'T', tipo: 'review' })], 'T')).toEqual({ primerBuild: null, primeraDescripcion: null, revisada: true })
     expect(historialTareaDe([sub({ tarea: 'T', tipo: 'build-large' })], null)).toBe(null)
   })
   test('un build sin resumen da chars 0 y archivos 0', () => {
     expect(historialTareaDe([sub({ tarea: 'T', tipo: 'build-small' })], 'T')?.primerBuild).toEqual({ tipo: 'build-small', chars: 0, archivos: 0 })
+  })
+  test('un build con otra description abre un ciclo nuevo: su talla, sin la review del ciclo anterior', () => {
+    const subs = [
+      sub({ tarea: 'T', tipo: 'build-large', descripcion: 'Implement Task 1: A', resumen: { chars: 6800, archivos: 12 } }),
+      sub({ tarea: 'T', tipo: 'review-large', descripcion: 'Review Task 1: A' }),
+      sub({ tarea: 'T', tipo: 'build-small', descripcion: 'Implement Task 1: B', resumen: { chars: 300, archivos: 1 } }),
+    ]
+    expect(historialTareaDe(subs, 'T')).toEqual({ primerBuild: { tipo: 'build-small', chars: 300, archivos: 1 }, primeraDescripcion: 'Implement Task 1: B', revisada: false })
+    const conReview = [...subs, sub({ tarea: 'T', tipo: 'review-small', descripcion: 'Review Task 1: B' })]
+    expect(historialTareaDe(conReview, 'T')).toMatchObject({ primerBuild: { tipo: 'build-small' }, revisada: true })
+  })
+  test('la ronda real (misma description, registrada como fix) sigue en el ciclo: primer build y revisada', () => {
+    const subs = [
+      sub({ tarea: 'T', tipo: 'build-large', descripcion: 'Implement Task 1: A', resumen: { chars: 6800, archivos: 12 } }),
+      sub({ tarea: 'T', tipo: 'review-large', descripcion: 'Review Task 1: A' }),
+      sub({ tarea: 'T', tipo: 'fix-large', descripcion: 'Implement Task 1: A' }),
+      sub({ tarea: 'T', tipo: 'fix-large', descripcion: 'Fix Task 1: hallazgos' }),
+    ]
+    expect(historialTareaDe(subs, 'T')).toEqual({ primerBuild: { tipo: 'build-large', chars: 6800, archivos: 12 }, primeraDescripcion: 'Implement Task 1: A', revisada: true })
   })
 })

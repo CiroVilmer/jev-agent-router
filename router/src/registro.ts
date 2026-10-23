@@ -17,19 +17,37 @@ export function tallaBuildDe(subs: readonly Subagente[], tarea: string | null): 
 
 export type HistorialTarea = {
   primerBuild: { tipo: 'build-large' | 'build-small'; chars: number; archivos: number } | null
+  /** La description (sin espacios en los bordes) del primer build del ciclo, o null sin build. */
+  primeraDescripcion: string | null
   revisada: boolean
 }
 
 const REVIEWS: readonly Tipo[] = ['review', 'review-large', 'review-small', 're-review']
 
-/** El primer build de la tarea (con el resumen de su prompt) y si ya tuvo review. Null sin tarea. */
+/**
+ * El historial del ciclo actual de la tarea. Una sesión puede correr varios planes que reinician en "Task 1":
+ * un build con otra description que la del primer build del ciclo abre un ciclo nuevo. Los fix (una ronda
+ * queda registrada como fix) y las reviews pertenecen al ciclo en que caen. Null sin tarea.
+ */
 export function historialTareaDe(subs: readonly Subagente[], tarea: string | null): HistorialTarea | null {
   if (!tarea) return null
-  const delaTarea = subs.filter(s => s.tarea === tarea)
-  const build = delaTarea.find(s => s.tipo === 'build-large' || s.tipo === 'build-small')
+  let build: Subagente | null = null
+  let revisada = false
+  for (const s of subs) {
+    if (s.tarea !== tarea) continue
+    if (s.tipo === 'build-large' || s.tipo === 'build-small') {
+      if (!build || s.descripcion.trim() !== build.descripcion.trim()) {
+        build = s
+        revisada = false
+      }
+    } else if (s.tipo !== null && REVIEWS.includes(s.tipo)) {
+      revisada = true
+    }
+  }
   return {
     primerBuild: build ? { tipo: build.tipo as 'build-large' | 'build-small', chars: build.resumen?.chars ?? 0, archivos: build.resumen?.archivos ?? 0 } : null,
-    revisada: delaTarea.some(s => s.tipo !== null && REVIEWS.includes(s.tipo)),
+    primeraDescripcion: build ? build.descripcion.trim() : null,
+    revisada,
   }
 }
 

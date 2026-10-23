@@ -1,10 +1,17 @@
-import type { Tipo } from '../types'
 import type { HistorialTarea } from './registro'
 import { tareaDe } from './registro'
+import type { ResultadoRegla } from './reglas'
 
-/** Una ronda de arreglo: la regla dice build, pero la tarea ya pasó por review. */
-export function esRondaDeArreglo(regla: { tipo: Tipo } | null, h: HistorialTarea | null | undefined): boolean {
-  return regla?.tipo === 'build' && h?.revisada === true
+/**
+ * Una ronda de arreglo: la regla dice build, el ciclo actual de la tarea ya pasó por review y el spawn repite
+ * la description de su primer build (el implementador relanzado). Otra description es un plan nuevo: build normal.
+ */
+export function esRondaDeArreglo(
+  regla: ResultadoRegla,
+  h: HistorialTarea | null | undefined,
+  descripcion: string,
+): regla is { tipo: 'build'; regla: string } {
+  return regla?.tipo === 'build' && h?.revisada === true && h.primeraDescripcion !== null && h.primeraDescripcion === descripcion.trim()
 }
 
 /** La talla de un fix: la del primer build de la tarea; sin build, fix-small. */

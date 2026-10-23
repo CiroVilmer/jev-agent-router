@@ -54,10 +54,10 @@ export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision
   const motivos: string[] = []
   const regla = clasificarPorReglas(e.descripcion, e.subagentType)
   let tipo: Tipo
-  if (esRondaDeArreglo(regla, e.historialTarea)) {
+  if (esRondaDeArreglo(regla, e.historialTarea, e.descripcion)) {
     // Un build lanzado sobre una tarea ya revisada es una ronda de arreglo: no hace falta consultar al clasificador.
     tipo = 'fix'
-    motivos.push(`regla ${regla!.regla}`, `ronda de arreglo de ${tareaDe(e.descripcion) ?? 'la tarea'} (ya revisada)`)
+    motivos.push(`regla ${regla.regla}`, `ronda de arreglo de ${tareaDe(e.descripcion) ?? 'la tarea'} (ya revisada)`)
   } else if (regla && regla.tipo !== 'build') {
     tipo = regla.tipo
     motivos.push(`regla ${regla.regla}`)

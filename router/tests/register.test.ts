@@ -248,6 +248,21 @@ describe('register', () => {
     await ui.unmount()
   })
 
+  test('un plan nuevo que reusa el número de tarea no es una ronda de arreglo: build normal, y su review hereda su talla', async ($, on) => {
+    mock.clock(on, { now: AHORA })
+    mock.store(on)
+    let nc = 0
+    on('agent.spawn', async (_$, e) => ({ model: e.model ?? 'inherit', agentId: `ag-col-${nc++}` }))
+    await $.agent.spawn({ ...SPAWN, description: 'Implement Task 2: plan A', prompt: 'a'.repeat(6000) })
+    await $.agent.spawn({ ...SPAWN, tool_use_id: 'tu-2', description: 'Review Task 2: plan A', prompt: 'Revisá.', model: undefined })
+    await $.agent.spawn({ ...SPAWN, tool_use_id: 'tu-3', description: 'Implement Task 2: plan B', prompt: 'corto', model: undefined })
+    await $.agent.spawn({ ...SPAWN, tool_use_id: 'tu-4', description: 'Review Task 2: plan B', prompt: 'a'.repeat(6000), model: undefined })
+    const ui = await $.ui.mount({ plugin: 'agent-router', surface: 'terminal', component: 'Pane', requestId: 'router', props: { ...PANE_PROPS, bodyColumns: 300 } })
+    expect(await ui.find({ text: /Implement Task 2: plan B · build-small/ })).toBeDefined()
+    expect(await ui.find({ text: /Review Task 2: plan B · review-small/ })).toBeDefined()
+    await ui.unmount()
+  })
+
   test('el system prompt suma la línea del router', async ($, on) => {
     on('prompt.compose', async () => ({ sections: [{ id: 'intro', text: 'Hola', scope: 'shared' as const }] }))
     const r = await $.prompt.compose({

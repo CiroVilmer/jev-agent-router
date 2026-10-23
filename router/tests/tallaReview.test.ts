@@ -41,7 +41,7 @@ describe('alcanceDeReview', () => {
   })
 })
 
-const build = (tipo: 'build-large' | 'build-small', chars = 6800, archivos = 12) => ({ primerBuild: { tipo, chars, archivos }, revisada: false })
+const build = (tipo: 'build-large' | 'build-small', chars = 6800, archivos = 12) => ({ primerBuild: { tipo, chars, archivos }, primeraDescripcion: 'Implement Task 3', revisada: false })
 
 describe('contextoDeReview', () => {
   test('sin nada: las cuatro líneas dicen ninguno', () => {
@@ -52,7 +52,7 @@ describe('contextoDeReview', () => {
       'Palabra de alcance en la description: ninguna',
     ])
     expect(contextoDeReview('Review the parser', undefined)[2]).toBe('Nombra una tarea numerada: no')
-    expect(contextoDeReview('Review the parser', { primerBuild: null, revisada: false })[0]).toBe('Build de la misma tarea en esta sesión: ninguno')
+    expect(contextoDeReview('Review the parser', { primerBuild: null, primeraDescripcion: null, revisada: false })[0]).toBe('Build de la misma tarea en esta sesión: ninguno')
   })
 
   test('con build, rango y palabra de alcance', () => {
