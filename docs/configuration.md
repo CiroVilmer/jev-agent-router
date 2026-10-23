@@ -20,7 +20,7 @@ The key is `agent-router@<marketplace>`. When you load the mod with `--plugin-di
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `clasificador` | `reglas` \| `haiku` \| `jev` \| `local` | `reglas` | Who decides when rules aren't enough. With `jev` or `local` it also decides the size of reviews, with the context of their task. `jev` without a key falls back to `haiku` and shows a toast. `local` is **experimental**: see [below](#local-classifier-experimental) |
+| `clasificador` | `reglas` \| `haiku` \| `jev` \| `local` | `reglas` | Who decides when rules aren't enough. With `jev` or `local` it also decides the size of reviews, with the context of their task. `jev` without a key falls back to `haiku` and shows a toast. `local` is **experimental** and only decides when `localUrl` and `localModelo` are set: see [below](#local-classifier-experimental) |
 | `jevApiKey` | string (sensitive) | — | Jev key from [TypeSafe AI](https://typesafe.ai). If empty, the router reads the `JEV_API_KEY` environment variable |
 | `jevUmbral` | number 0–1 | `0.7` | Jev's confidence threshold. For build size, below it the fallback decides. For a review's size (with `jev`), below it the order decides: range of tasks, first build, scope words, then `review-small`. With no rule at all, Jev decides anyway (`sin umbral`) |
 | `topeMs` | number 50–8000 | `1000` | Classifier time budget. Past it, the fallback decides |
@@ -164,9 +164,11 @@ subagents", compete with the router's convention.
 | `ronda de arreglo de Tarea 3 (ya revisada)` | A build rule on a task that already had a review or re-review in the session: it is a fix, with no classifier |
 | `jev → review-large (0.91)` | The classifier decided the review's size, with the task's context |
 | `el orden decía review-small (…)` | Next to the line above: the order of range, first build and scope words would have chosen the other size, and said why |
-| `talla del build de Tarea 3 (build-small)` + `respaldo (jev dudó (0.62))` | The classifier doubted (or failed, or timed out) about a review's size: the order decided. The order's reason comes first, then the detail in parentheses |
-| `jev → review-small (0.85): queda el orden` | The classifier's answer wasn't a size: the order decided |
-| `sin build ni alcance → review-small` | The order found nothing: the review is small |
+| `talla del build de Tarea 3 (build-small)` + `respaldo (jev dudó (0.62))` (or `local dudó`) | The jev or local classifier doubted (or failed, or timed out) about a review's size: the order decided. The order's reason comes first, then the detail in parentheses |
+| `jev → review (0.85): queda el orden` | The classifier's answer wasn't a size: the order decided |
+| `sin build ni alcance → review-small` | With `jev` or `local` as the main classifier: the order found nothing, so the review is small |
+| `respaldo → review-small` | With `reglas` as the main classifier, when the order finds nothing |
+| `haiku → review-large` · `respaldo (…) → review-small` · `…: queda review-small` | With `haiku` as the main classifier, when the order finds nothing: Haiku decided its size; or it failed or timed out, and the fallback made the review small; or its answer wasn't a size |
 | `respaldo (jev dudó (0.62)) → build-small` | Jev was unsure about a build's size: the fallback decided |
 | `respaldo (tardó más de 1000 ms) → …` | The classifier timed out |
 | `base de /config: opus·high` | The type's base step comes from your `/config` choice |

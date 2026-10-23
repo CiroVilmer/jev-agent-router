@@ -97,8 +97,7 @@ Implement Task 11: the compiler · prompt 6.8k chars · 9 archivos · 14 pasos �
   `build-small`;
 - a description with no rule is `build-small`;
 - a review's size comes from the order (range of tasks, first build, scope words), and then
-  `review-small`, when the classifier doubts, fails or times out;
-- a fix is `fix-small` when the session has no build of its task.
+  `review-small`, when the classifier doubts, fails or times out.
 
 **Shadow mode.** With `sombra: haiku`, `sombra: jev` or `sombra: local`, every time the main classifier runs, the
 other one runs too, in the background (60 s limit, it doesn't affect the decision). Both answers
@@ -127,7 +126,7 @@ size of the work that started the task.
 A `review` is not a single step: it is split in two sizes, `review-large` (opus·xhigh) and
 `review-small` (opus·medium). Who decides depends on `clasificador`.
 
-**With `clasificador: jev` (and a key) or `local`**, the classifier decides, with a 2-label
+**With `clasificador: jev` (with a key) or `local` (with `localUrl` and `localModelo` set)**, the classifier decides, with a 2-label
 question and four context lines next to the description:
 
 - the build of the same task in the session (the first one), with its size and summary, or
