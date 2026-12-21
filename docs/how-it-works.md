@@ -136,8 +136,7 @@ haiku·low → haiku·medium → haiku·high → sonnet·low → sonnet·medium 
 |---|---|---|
 | `review-final`, `review-large` | opus·xhigh | — |
 | `re-review`, `build-large`, `review-small` | opus·medium | — |
-| `build-small`, `research` | sonnet·medium | — |
-| `fix` | sonnet·high | — |
+| `build-small`, `fix`, `research` | sonnet·high | — |
 | `write` | haiku·high | — |
 | `explore` | haiku·medium | haiku·high |
 

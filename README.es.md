@@ -66,9 +66,9 @@ sesión.
 | `review-small` | "Review Task 3 (spec + quality)" | Opus · medium |
 | `re-review` | "Re-review Task 6 fix round 2" | Opus · medium |
 | `build-large` | "Implement Task 11: el compilador" | Opus · medium |
-| `build-small` | "Implement Task 5b: fecha como marcador" | Sonnet · medium |
+| `build-small` | "Implement Task 5b: fecha como marcador" | Sonnet · high |
 | `fix` | "Fix Task 3: hallazgos de la review" | Sonnet · high |
-| `research` | "Research OIDC en Next 16" | Sonnet · medium |
+| `research` | "Research OIDC en Next 16" | Sonnet · high |
 | `write` | "Write the release notes" | Haiku · high |
 | `explore` | "Explore el camino de ingesta" | Haiku · medium (techo Haiku · high) |
 

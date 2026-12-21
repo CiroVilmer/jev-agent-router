@@ -84,10 +84,10 @@ aliases.
 | `modeloReview` | both review sizes (legacy) | — |
 | `modeloReReview` | `re-review` | opus·medium |
 | `modeloBuildLarge` | `build-large` | opus·medium |
-| `modeloBuildSmall` | `build-small` | sonnet·medium |
+| `modeloBuildSmall` | `build-small` | sonnet·high |
 | `modeloFix` | `fix` | sonnet·high |
 | `modeloExplore` | `explore` | haiku·medium |
-| `modeloResearch` | `research` | sonnet·medium |
+| `modeloResearch` | `research` | sonnet·high |
 | `modeloWrite` | `write` | haiku·high |
 
 Reviews come in two sizes, each with its own option: `modeloReviewLarge` (a block, a feature, a

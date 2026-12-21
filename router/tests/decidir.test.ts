@@ -42,9 +42,9 @@ describe('decidir', () => {
     expect(d.motivos).toEqual(['regla review', 'respaldo → review-small'])
   })
 
-  test('build chico con 🔥 sube dos niveles: sonnet·medium → opus·medium', async () => {
+  test('build chico con 🔥 sube dos niveles: sonnet·high → opus·high', async () => {
     const d = await decidir(entrada({ descripcion: 'Implement Task 5b: fecha como marcador' }), ctx({ politica: FUEGO }))
-    expect(d).toMatchObject({ tipo: 'build-small', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
+    expect(d).toMatchObject({ tipo: 'build-small', escalon: { modelo: 'opus', esfuerzo: 'high' } })
     expect(d.motivos).toEqual(['regla build', 'respaldo → build-small', 'política +2'])
   })
 
@@ -196,7 +196,7 @@ describe('Jev decide la familia review', () => {
 
   test('la política se aplica sobre el tipo que decidió Jev', async () => {
     const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('build-small', 0.95), politica: FUEGO }))
-    expect(d).toMatchObject({ tipo: 'build-small', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
+    expect(d).toMatchObject({ tipo: 'build-small', escalon: { modelo: 'opus', esfuerzo: 'high' } })
   })
 })
 

@@ -239,7 +239,7 @@
     "modeloBuildSmall": {
       "type": "string",
       "title": "Modelo: build-small",
-      "description": "Modelo·esfuerzo base para build chico o mediano (build-small). \"por defecto\" usa el del router (sonnet·medium). Con el modo hot, la política sube desde acá",
+      "description": "Modelo·esfuerzo base para build chico o mediano (build-small). \"por defecto\" usa el del router (sonnet·high). Con el modo hot, la política sube desde acá",
       "options": [
         "por defecto",
         "haiku·low",
@@ -293,7 +293,7 @@
     "modeloResearch": {
       "type": "string",
       "title": "Modelo: research",
-      "description": "Modelo·esfuerzo base para investigación fuera del repo (research). \"por defecto\" usa el del router (sonnet·medium). Con el modo hot, la política sube desde acá",
+      "description": "Modelo·esfuerzo base para investigación fuera del repo (research). \"por defecto\" usa el del router (sonnet·high). Con el modo hot, la política sube desde acá",
       "options": [
         "por defecto",
         "haiku·low",

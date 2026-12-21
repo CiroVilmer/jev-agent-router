@@ -19,10 +19,10 @@ describe('taxonomia', () => {
       review: 'opus·xhigh',
       're-review': 'opus·medium',
       'build-large': 'opus·medium',
-      'build-small': 'sonnet·medium',
+      'build-small': 'sonnet·high',
       fix: 'sonnet·high',
       explore: 'haiku·medium',
-      research: 'sonnet·medium',
+      research: 'sonnet·high',
       write: 'haiku·high',
     })
     expect(formatEscalon(ESCALERA[TECHO.explore!]!)).toBe('haiku·high')
