@@ -62,9 +62,9 @@ for reviews" in every session.
 | `review-small` | "Review Task 3 (spec + quality)" | Opus · medium |
 | `re-review` | "Re-review Task 6 fix round 2" | Opus · medium |
 | `build-large` | "Implement Task 11: the compiler" | Opus · medium |
-| `build-small` | "Implement Task 5b: date marker" | Sonnet · medium |
+| `build-small` | "Implement Task 5b: date marker" | Sonnet · high |
 | `fix` | "Fix Task 3: review findings" | Sonnet · high |
-| `research` | "Research OIDC in Next 16" | Sonnet · medium |
+| `research` | "Research OIDC in Next 16" | Sonnet · high |
 | `write` | "Write the release notes" | Haiku · high |
 | `explore` | "Explore the ingest path" | Haiku · medium (max Haiku · high) |
 

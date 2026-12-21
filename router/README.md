@@ -218,8 +218,7 @@ etiquetas manuales que todavía tiene que validar el usuario (ver
 ## Tipos y base
 
 review-final y review-large: opus·xhigh · review-small, re-review y build-large: opus·medium ·
-build-small y research: sonnet·medium · fix: sonnet·high · write: haiku·high · explore: haiku·medium (techo
-haiku·high). La escalera tiene tres escalones de Haiku 5.5: haiku·low, haiku·medium y
+build-small, fix y research: sonnet·high · write: haiku·high · explore: haiku·medium (techo haiku·high). La escalera tiene tres escalones de Haiku 5.5: haiku·low, haiku·medium y
 haiku·high.
 
 Spec: `docs/superpowers/specs/2026-10-06-router-de-subagentes-design.md` y `docs/superpowers/specs/2026-10-09-router-fase-5-design.md`

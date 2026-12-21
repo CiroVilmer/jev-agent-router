@@ -1264,12 +1264,12 @@ describe('avisos en el resultado de Agent', () => {
   test('con los dos avisos prendidos salen las dos líneas, primero la de avisarAClaude', { options: { avisarAClaude: true } }, async ($, on) => {
     mock.clock(on, { now: AHORA })
     mock.store(on)
-    // Pide haiku y el respaldo da build-small (sonnet·medium): hay reasignación y no hubo regla.
+    // Pide haiku y el respaldo da build-small (sonnet·high): hay reasignación y no hubo regla.
     const SIN_REGLA = { description: 'v2: kubernetes', prompt: 'Servicio: kubernetes.', model: 'haiku' }
     agentComoCore(on, id => $.agent.spawn({ ...SPAWN, ...SIN_REGLA, tool_use_id: id }))
     const r = await $.tool.call({ ...CALL, ...SIN_REGLA })
     expect(r.context).toEqual([
-      '(router: corre en sonnet·medium — ninguna regla · respaldo → build-small)',
+      '(router: corre en sonnet·high — ninguna regla · respaldo → build-small)',
       'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como build-small. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Write) y usá `Task N`.',
     ])
   })

@@ -31,11 +31,11 @@ export const BASE: Record<Tipo, number> = {
   'review-small': 6,
   're-review': 6,
   'build-large': 6,
-  'build-small': 4,
+  'build-small': 5,
   fix: 5,
   // Haiku 5.5: en low saltea búsquedas y checks; medium para explorar, high para redactar.
   explore: 1,
-  research: 4,
+  research: 5,
   write: 2,
 }
 

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Base step of `build-small` and `research`: sonnet·high (was sonnet·medium). With hot mode, the
+  policy now raises them from there: opus·medium at +1 and opus·high at +2. The owner's choice
+  after the `sonnet` alias moved to Sonnet 5.6; not measured on the bench. To keep the old step,
+  set `modeloBuildSmall` and `modeloResearch` to `sonnet·medium` in `/config`.
+
 ## [0.3.0] - 2026-10-16
 
 ### Added
