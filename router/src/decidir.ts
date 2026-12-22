@@ -4,6 +4,7 @@ import { TALLAS } from './clasificadores'
 import { sinPin, tienePin } from './overrides'
 import type { EstadoPolitica } from './politica'
 import { subir } from './politica'
+import { brazoDe, motivoPrueba, type Pruebas } from './pruebas'
 import { clasificarPorReglas } from './reglas'
 import { resumir } from './resumen'
 import { tallaDeReview } from './tallaReview'
@@ -18,9 +19,11 @@ export type EntradaDecision = {
   fork: boolean
   /** La talla del último build de la misma tarea en la sesión. */
   tallaBuildDeTarea?: 'build-large' | 'build-small' | null
+  /** Lo que identifica a la tarea en una prueba A/B: la misma cae siempre del mismo lado. */
+  semilla?: string
 }
 
-export type Contexto = { overrides: Overrides; politica: EstadoPolitica; clasificar: Clasificador; tabla?: Tabla; decideReviews: boolean }
+export type Contexto = { overrides: Overrides; politica: EstadoPolitica; clasificar: Clasificador; tabla?: Tabla; decideReviews: boolean; pruebas?: Pruebas }
 
 export type Decision =
   /** El modelo queda como lo pidió Claude. Un `[pin]` igual trae su tipo y, con `escalon`, el esfuerzo que le toca. */
@@ -114,9 +117,15 @@ export async function decidir(pedido: EntradaDecision, c: Contexto): Promise<Dec
   let escalon: Escalon
   // Un `set review` viejo (guardado en el atom antes de las tallas) vale para las dos tallas.
   const fijado = c.overrides.fijados[tipo] ?? ((tipo === 'review-large' || tipo === 'review-small') ? c.overrides.fijados.review : undefined)
+  const prueba = pin ? undefined : c.pruebas?.[tipo]
   if (fijado) {
     escalon = fijado
     motivos.push(`fijado con /router: ${formatEscalon(fijado)}`)
+  } else if (prueba) {
+    // Sin la política: los dos lados tienen que correr siempre en lo suyo.
+    const brazo = brazoDe(`${tipo}|${e.semilla ?? e.descripcion}`)
+    escalon = prueba[brazo]
+    motivos.push(motivoPrueba(brazo, escalon))
   } else {
     const { base, techo } = c.tabla ?? { base: BASE, techo: TECHO }
     if (base[tipo] !== BASE[tipo]) motivos.push(`base de /config: ${formatEscalon(ESCALERA[base[tipo]]!)}`)

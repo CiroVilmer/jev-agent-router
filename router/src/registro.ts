@@ -60,7 +60,7 @@ export function mediana(xs: readonly number[]): number | null {
   if (!xs.length) return null
   const o = [...xs].sort((a, b) => a - b)
   const m = Math.floor(o.length / 2)
-  return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2
+  return o.length % 2 ? o[m]! : (o[m - 1]! + o[m]!) / 2
 }
 
 export function metricasDe(subs: readonly Subagente[], ahora: number): MetricasSesion {

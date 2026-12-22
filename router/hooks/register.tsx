@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, PluginOptions, Register } from 'claude-code'
-import type { LecturaUso, Pestana, Subagente } from '../types'
+import type { LecturaUso, Pestana, Subagente, Tipo } from '../types'
 import type { Caso, CasoSuite, ItemSuite, ResultadoBanco, ResultadoSuite, Suite } from '../src/banco'
 import { casosDeProduccion, colaEnOrden, conLimite, correrBanco, correrSuite, itemsDeSuite, nombreCorrida, nombreCorridaSuite, SUITES, urlSinCredenciales } from '../src/banco'
 import type { Clasificador } from '../src/clasificadores'
@@ -14,10 +14,11 @@ import { textoParaHaiku } from '../src/clasificadores/preguntas'
 import { crearSystemOne } from '../src/clasificadores/systemone'
 import { separarUrlLocal, taparSecretos } from '../src/clasificadores/urlLocal'
 import { conTope } from '../src/clasificadores/tope'
+import { comparar } from '../src/comparar'
 import { avisoConvencion, CONVENCION_AGENT } from '../src/convencion'
 import type { Decision } from '../src/decidir'
 import { decidir, ESFUERZO_DE, motivoError } from '../src/decidir'
-import type { HistorialSesion } from '../src/historial'
+import type { HistorialSesion, Registro } from '../src/historial'
 import {
   agregarRegistro,
   CLAVE_LEGADO,
@@ -37,6 +38,7 @@ import {
 import { historialMarkdown } from '../src/historialMarkdown'
 import { aplicarComando, describirComando, LINEA_ROUTER, OVERRIDES_INICIAL, parsearComando } from '../src/overrides'
 import { lecturaDe, politicaSegunHot, umbralesDe } from '../src/politica'
+import { describirPruebas, pruebasDe, type Prueba, type Pruebas } from '../src/pruebas'
 import { textoResumen } from '../src/resumen'
 import { tallaBuildDe, tareaDe } from '../src/registro'
 import { clasificarPorReglas } from '../src/reglas'
@@ -401,6 +403,17 @@ export function rutaHistorial(home: string): string {
   return [home.replace(/[\\/]+$/, ''), ...ARCHIVO_HISTORIAL].join(sep)
 }
 
+/** El historial guardado de todas las sesiones más lo de esta que todavía no llegó al store. */
+export async function leerRegistros($: EngineInterface): Promise<Registro[]> {
+  const [guardado, subs, sesion] = await Promise.all([
+    leerHistoriales($).catch(() => [] as HistorialSesion[]),
+    read($, subagentesAtom),
+    $.session.id().catch(() => null),
+  ])
+  const enMemoria = sesion === null ? [] : subs.flatMap(s => registroDe(s, sesion) ?? [])
+  return unirRegistros(guardado.flatMap(s => s.registros ?? []), enMemoria)
+}
+
 /**
  * /router history [days]: arma el Markdown con el historial guardado de todas las sesiones más lo
  * de esta que todavía no llegó al store, lo escribe en `<home>/.claude/router-historial.md`
@@ -409,14 +422,7 @@ export function rutaHistorial(home: string): string {
 export async function exportarHistorial($: EngineInterface, dias: number): Promise<string> {
   const home = (await $.env.get('USERPROFILE')) || (await $.env.get('HOME'))
   if (!home) throw new Error('no encuentro el home: USERPROFILE ni HOME')
-  const [guardado, subs, sesion, ahora] = await Promise.all([
-    leerHistoriales($).catch(() => [] as HistorialSesion[]),
-    read($, subagentesAtom),
-    $.session.id().catch(() => null),
-    $.clock.now(),
-  ])
-  const enMemoria = sesion === null ? [] : subs.flatMap(s => registroDe(s, sesion) ?? [])
-  const registros = unirRegistros(guardado.flatMap(s => s.registros ?? []), enMemoria)
+  const [registros, ahora] = await Promise.all([leerRegistros($), $.clock.now()])
   const ruta = rutaHistorial(home)
   await $.fs.write(ruta, historialMarkdown(registros, ahora, dias))
   const n = ultimosDias(registros, ahora, dias).length
@@ -578,6 +584,22 @@ export async function leerHot($: EngineInterface): Promise<boolean> {
   }
 }
 
+/** Las pruebas A/B también valen para todas las sesiones: una sola no junta casos suficientes. */
+const CLAVE_PRUEBAS = 'pruebas'
+
+export async function leerPruebas($: EngineInterface): Promise<Pruebas> {
+  return $.store.get(CLAVE_PRUEBAS).then(pruebasDe, () => ({}))
+}
+
+/** Arranca (`prueba`) o apaga (null) la de un tipo, o todas si `tipo` es null, y dice cuáles quedan. */
+export async function cambiarPrueba($: EngineInterface, tipo: Tipo | null, prueba: Prueba | null): Promise<string> {
+  const { ...quedan }: Pruebas = tipo === null ? {} : pruebasDe(await $.store.get(CLAVE_PRUEBAS))
+  if (tipo !== null) delete quedan[tipo]
+  if (tipo !== null && prueba) quedan[tipo] = prueba
+  await $.store.set(CLAVE_PRUEBAS, quedan)
+  return describirPruebas(quedan)
+}
+
 export async function guardarHot($: EngineInterface, valor: boolean): Promise<void> {
   await $.store.set(CLAVE_HOT, valor)
 }
@@ -589,7 +611,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'router',
-      description: 'Router de subagentes: panel, on, off, reset, hot, allow, set, history y bench',
+      description: 'Router de subagentes: panel, on, off, reset, hot, allow, set, history, compare, ab y bench',
     })
     return next(e)
   })
@@ -631,16 +653,19 @@ ${CONVENCION_AGENT}` }
     let decision: Decision
     let modo: Subagente['modo']
     try {
-      const [overrides, lectura, hot, subs] = await Promise.all([read($, overridesAtom), read($, lecturaAtom), leerHot($), read($, subagentesAtom)])
+      const [overrides, lectura, hot, subs, pruebas] = await Promise.all([read($, overridesAtom), read($, lecturaAtom), leerHot($), read($, subagentesAtom), leerPruebas($)])
+      const tarea = tareaDe(e.description)
+      // Sin prueba no hace falta la sesión: es un viaje menos al host por spawn.
+      const sesion = Object.keys(pruebas).length ? await $.session.id().catch(() => '') : ''
       const politica = politicaSegunHot(hot, lectura, ahora, umbrales)
       modo = politica.modo
       const { clasificar, decideReviews } = await armarClasificador($, options, next.signal)
       decision = await decidir(
         {
           descripcion: e.description, prompt: e.prompt, subagentType: e.subagentType, modeloPedido: e.model, fork: e.fork,
-          tallaBuildDeTarea: tallaBuildDe(subs, tareaDe(e.description)),
+          tallaBuildDeTarea: tallaBuildDe(subs, tarea), semilla: `${sesion}|${tarea ?? e.description}`,
         },
-        { overrides, politica, clasificar, decideReviews, tabla },
+        { overrides, politica, clasificar, decideReviews, tabla, pruebas },
       )
     } catch (error) {
       // Nunca bloquea: si el router falla, el subagente sale con lo que pidió Claude.
@@ -779,6 +804,18 @@ ${CONVENCION_AGENT}` }
         return { text: await exportarHistorial($, comando.dias) }
       } catch (error) {
         return { text: `Router: no pude exportar el historial (${error instanceof Error ? error.message : String(error)})` }
+      }
+    }
+    if (comando.accion === 'comparar') {
+      const [registros, ahora, pruebas] = await Promise.all([leerRegistros($), $.clock.now(), leerPruebas($)])
+      return { text: comparar(registros, ahora, comando.dias, pruebas) }
+    }
+    if (comando.accion === 'pruebas') return { text: describirPruebas(await leerPruebas($)) }
+    if (comando.accion === 'prueba' || comando.accion === 'sin-prueba') {
+      try {
+        return { text: await cambiarPrueba($, comando.tipo, comando.accion === 'prueba' ? comando.prueba : null) }
+      } catch (error) {
+        return { text: `Router: no pude guardar la prueba (${error instanceof Error ? error.message : String(error)})` }
       }
     }
     if (comando.accion !== 'error') {

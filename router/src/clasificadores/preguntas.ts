@@ -1,7 +1,10 @@
 import type { Tipo } from '../../types'
 
-/** Un lugar para revisar y editar cómo se describe cada tipo. Lo usan Haiku y Jev por igual. */
-export const DESCRIPCION: Record<Tipo, string> = {
+/**
+ * Un lugar para revisar y editar cómo se describe cada tipo. Lo usan Haiku y Jev por igual. Sin
+ * `extract`: sale solo de las reglas y no se ofrece como etiqueta.
+ */
+export const DESCRIPCION: Record<Exclude<Tipo, 'extract'>, string> & Partial<Record<Tipo, string>> = {
   'review-final': 'Revisión final de toda una rama o de todo el trabajo, antes de mergear.',
   review: 'Revisar el trabajo de una tarea: que cumpla el spec y tenga buena calidad.',
   'review-large': 'Revisar un bloque, una feature, una fase, una integración o varias tareas, o un cambio grande con muchos archivos.',

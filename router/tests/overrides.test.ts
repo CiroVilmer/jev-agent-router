@@ -203,7 +203,7 @@ describe('comandos en inglés (los de castellano siguen como alias)', () => {
   })
 
   test('la ayuda nombra los comandos en inglés', () => {
-    expect(AYUDA).toBe('Usage: /router · /router on|off|reset · /router hot on|off · /router allow sonnet,opus · /router set <type> <model>·<effort> · /router history [days] · /router bench')
+    expect(AYUDA).toBe('Usage: /router · /router on|off|reset · /router hot on|off · /router allow sonnet,opus · /router set <type> <model>·<effort> · /router history [days] · /router compare [days] · /router ab <type> <A> <B> · /router bench')
   })
 })
 

@@ -6,7 +6,7 @@ import { decidir, escalonDePin, type Contexto, type EntradaDecision } from '../s
 import { OVERRIDES_INICIAL } from '../src/overrides'
 
 const ctx = (overrides: Overrides = OVERRIDES_INICIAL): Contexto => ({
-  overrides, politica: { modo: 'normal', escalones: 0, motivo: '' }, clasificar: respaldo, decideReviews: false,
+  overrides, politica: { modo: 'normal', escalones: 0, motivo: '', minutosAlReset: null }, clasificar: respaldo, decideReviews: false,
 })
 const pedido = (c: Partial<EntradaDecision>): EntradaDecision => ({
   descripcion: '', prompt: 'corto', subagentType: 'general-purpose', modeloPedido: 'opus', fork: false, ...c,

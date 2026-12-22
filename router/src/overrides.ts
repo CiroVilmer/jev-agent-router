@@ -1,6 +1,8 @@
 import type { Escalon, Modelo, Overrides, Tipo } from '../types'
 import type { Suite } from './banco'
 import { SUITES } from './banco'
+import { DIAS_COMPARAR } from './comparar'
+import { describirPruebas, type Prueba } from './pruebas'
 import { formatEscalon, MODELOS, parseEscalon, TIPOS_FINALES } from './taxonomia'
 
 export const OVERRIDES_INICIAL: Overrides = { activo: true, permitidos: null, fijados: {} }
@@ -14,11 +16,15 @@ export type Comando =
   | { accion: 'fijar'; tipo: Tipo; escalon: Escalon }
   | { accion: 'banco'; max: number | null; solo: 'haiku' | 'jev' | 'local' | null; suite: Suite | 'todas' | null; concurrencia: number | null; tokens: number | null }
   | { accion: 'historial'; dias: number }
+  | { accion: 'comparar'; dias: number }
+  | { accion: 'pruebas' }
+  | { accion: 'prueba'; tipo: Tipo; prueba: Prueba }
+  | { accion: 'sin-prueba'; tipo: Tipo | null }
   | { accion: 'hot'; valor: boolean | null }
   | { accion: 'error'; mensaje: string }
 
 export const AYUDA =
-  'Usage: /router · /router on|off|reset · /router hot on|off · /router allow sonnet,opus · /router set <type> <model>·<effort> · /router history [days] · /router bench'
+  'Usage: /router · /router on|off|reset · /router hot on|off · /router allow sonnet,opus · /router set <type> <model>·<effort> · /router history [days] · /router compare [days] · /router ab <type> <A> <B> · /router bench'
 
 const USO_BANCO = 'Usage: /router bench [--suite tipos|talla|review|todas] [--solo haiku|jev|local] [--max N] [--concurrencia N] [--tokens N]'
 
@@ -69,6 +75,31 @@ function parsearHistorial(resto: readonly string[]): Comando {
     return { accion: 'error', mensaje: `Usage: /router history [days], con días mayor que 0 (${DIAS_EXPORT} si no lo decís)` }
   }
   return { accion: 'historial', dias: Number(dias) }
+}
+
+const USO_AB = 'Usage: /router ab <type> <A> <B> · /router ab off [type] · /router ab'
+
+function parsearPrueba(resto: readonly string[]): Comando {
+  if (resto.length === 0) return { accion: 'pruebas' }
+  const apagar = resto[0]!.toLowerCase() === 'off'
+  const tipo = (apagar ? resto[1] : resto[0])?.toLowerCase()
+  if (apagar && tipo === undefined) return { accion: 'sin-prueba', tipo: null }
+  if (!(TIPOS_FINALES as readonly string[]).includes(tipo!)) {
+    return { accion: 'error', mensaje: `Tipo no válido: ${tipo}. Tipos: ${TIPOS_FINALES.join(', ')}. ${USO_AB}` }
+  }
+  if (apagar) return { accion: 'sin-prueba', tipo: tipo as Tipo }
+  const [a, b] = [parseEscalon(resto[1] ?? ''), parseEscalon(resto[2] ?? '')]
+  if (!a || !b || resto.length > 3) return { accion: 'error', mensaje: `Decime dos escalones, por ejemplo sonnet·medium sonnet·high. ${USO_AB}` }
+  if (formatEscalon(a) === formatEscalon(b)) return { accion: 'error', mensaje: `Los dos lados son ${formatEscalon(a)}: no hay nada que comparar. ${USO_AB}` }
+  return { accion: 'prueba', tipo: tipo as Tipo, prueba: { a, b } }
+}
+
+function parsearComparar(resto: readonly string[]): Comando {
+  const [dias = String(DIAS_COMPARAR), ...sobra] = resto
+  if (sobra.length > 0 || !/^\d+$/.test(dias) || Number(dias) < 1) {
+    return { accion: 'error', mensaje: `Usage: /router compare [days], con días mayor que 0 (${DIAS_COMPARAR} si no lo decís)` }
+  }
+  return { accion: 'comparar', dias: Number(dias) }
 }
 
 export function parsearComando(args: string): Comando {
@@ -124,6 +155,11 @@ export function parsearComando(args: string): Comando {
     case 'history':
     case 'historial':
       return parsearHistorial(resto)
+    case 'compare':
+    case 'comparar':
+      return parsearComparar(resto)
+    case 'ab':
+      return parsearPrueba(resto)
     default:
       return { accion: 'error', mensaje: `No entiendo "${verbo}". ${AYUDA}` }
   }
@@ -177,6 +213,13 @@ export function describirComando(c: Comando): string {
       }
       if (c.valor === false) return 'Router: modo hot apagado, también para las próximas sesiones. Cada tipo de tarea corre en su modelo base.'
       return 'Uso: /router hot on|off'
+    case 'comparar':
+      return 'Router: comparando modelos y esfuerzos.'
+    case 'pruebas':
+    case 'sin-prueba':
+      return describirPruebas({})
+    case 'prueba':
+      return describirPruebas({ [c.tipo]: c.prueba })
     case 'historial':
       return `Router: exportando el historial de ${c.dias === 1 ? 'el último día' : `los últimos ${c.dias} días`}.`
   }
