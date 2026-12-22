@@ -40,6 +40,7 @@ import { lecturaDe, politicaSegunHot, umbralesDe } from '../src/politica'
 import { textoResumen } from '../src/resumen'
 import { tallaBuildDe, tareaDe } from '../src/registro'
 import { clasificarPorReglas } from '../src/reglas'
+import { retomar, subDeRegistro } from '../src/retomados'
 import { formatEscalon, tablaDe } from '../src/taxonomia'
 import { textoLinea } from '../src/ui/linea'
 import { DECISIONES_EN_PANEL, vistaPanel } from '../src/ui/panel'
@@ -295,6 +296,30 @@ export async function guardarRegistro($: EngineInterface, sub: Subagente): Promi
   const clave = claveHistorial(sesion)
   await escribirEnCola($, clave, actual => agregarRegistro(historialDe(actual), r))
   await podarHistorial($, clave)
+}
+
+/**
+ * Reabre un subagente que sigue después de terminar. Si lo lanzó otro proceso de la misma sesión, lo
+ * recupera del historial; si no hay rastro, no lo toca. Nunca rechaza: el subagente ya siguió.
+ */
+export async function reabrir($: EngineInterface, agentId: string): Promise<void> {
+  try {
+    const ahora = await $.clock.now()
+    let guardado: Subagente | null = null
+    if (!(await read($, subagentesAtom)).some(s => s.agentId === agentId)) {
+      const registro = historialDe(await $.store.get(claveHistorial(await $.session.id()))).find(r => r.agentId === agentId)
+      guardado = registro ? subDeRegistro(registro) : null
+      if (!guardado) return
+    }
+    await update($, subagentesAtom, lista => {
+      const s = lista.find(x => x.agentId === agentId)
+      if (s) return lista.map(x => (x === s ? retomar(s, lista, ahora) : x))
+      return guardado ? [...lista, retomar(guardado, lista, ahora)].slice(-200) : lista
+    })
+    await refrescarLinea($)
+  } catch {
+    // Registrar es secundario.
+  }
 }
 
 /** Lee el historial de todas las sesiones (y la clave vieja, si sigue). Una clave que falla queda con `registros: null`. */
@@ -573,6 +598,12 @@ ${CONVENCION_AGENT}` }
   })
 
   on('agent.spawn', async ($, e, next) => {
+    // Un subagente que ya existía y sigue: su modelo no se puede cambiar, así que no hay nada que decidir.
+    if (e.resume !== undefined) {
+      const seguido = await next(e)
+      if (seguido.deny === undefined) await reabrir($, e.resume.agentId)
+      return seguido
+    }
     const ahora = await $.clock.now()
     let decision: Decision
     let modo: Subagente['modo']

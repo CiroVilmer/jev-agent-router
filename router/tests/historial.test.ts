@@ -19,7 +19,7 @@ describe('registroDe', () => {
   test('copia los campos', () => {
     expect(registroDe(sub({}), 'ses')).toEqual({
       sesion: 'ses', tarea: 'Tarea 1', tipo: 'build-small', modelo: 'sonnet', pedido: 'sonnet',
-      reasignado: true, inicio: 5, fin: 9, descripcion: 'Task 1', elegido: 'sonnet', motivos: [],
+      reasignado: true, inicio: 5, fin: 9, descripcion: 'Task 1', elegido: 'sonnet', motivos: [], agentId: 'a',
     })
   })
 

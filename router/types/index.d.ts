@@ -53,6 +53,10 @@ export type Subagente = {
   modo?: 'fuego' | 'sobra' | 'normal'
   /** El `tool_use_id` de la llamada a Agent que lo lanzó: une el spawn con su `tool.call`. */
   toolUseId?: string
+  /** Cuántas veces siguió después de terminar (un SendMessage, el aviso de una tarea en segundo plano). */
+  retomas?: number
+  /** Cuándo se lo retomó para arreglar lo que encontró una review de su tarea (src/retomados.ts). */
+  arreglos?: number[]
 }
 
 export type Pestana = 'curso' | 'metricas' | 'historial'

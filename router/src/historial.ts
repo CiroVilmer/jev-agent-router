@@ -22,6 +22,10 @@ export type Registro = {
   motivos?: string[]
   /** La política al momento del spawn. */
   modo?: Modo
+  /** Identifica al subagente: si se lo retoma, su registro se reemplaza en vez de sumarse otro. */
+  agentId?: string
+  retomas?: number
+  arreglos?: number[]
 }
 
 export const MAX_DESCRIPCION = 100
@@ -65,12 +69,19 @@ export function registroDe(s: Subagente, sesion: string): Registro | null {
     elegido: s.elegido,
     motivos: [...s.motivos],
     ...(s.modo ? { modo: s.modo } : {}),
+    agentId: s.agentId,
+    ...(s.retomas ? { retomas: s.retomas } : {}),
+    ...(s.arreglos ? { arreglos: [...s.arreglos] } : {}),
   }
 }
 
+/** Suma el registro, o reemplaza el del mismo subagente si ya había terminado antes y se lo retomó. */
 export function agregarRegistro(lista: readonly Registro[], r: Registro, max = MAX_HISTORIAL): Registro[] {
-  return [...lista, r].slice(-max)
+  const i = r.agentId === undefined ? -1 : lista.findIndex(x => x.agentId === r.agentId)
+  return (i === -1 ? [...lista, r] : lista.map((x, j) => (j === i ? r : x))).slice(-max)
 }
+
+const esNumero = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 
 /**
  * Valida lo leído del store: descarta lo que no tenga sesión, inicio o fin numéricos, pedido string
@@ -103,6 +114,9 @@ export function historialDe(valor: unknown): Registro[] {
       if (typeof crudo.elegido !== 'string') delete limpio.elegido
       if (!Array.isArray(crudo.motivos) || !crudo.motivos.every(m => typeof m === 'string')) delete limpio.motivos
       if (!(MODOS as readonly unknown[]).includes(crudo.modo)) delete limpio.modo
+      if (typeof crudo.agentId !== 'string') delete limpio.agentId
+      if (!esNumero(crudo.retomas)) delete limpio.retomas
+      if (!Array.isArray(crudo.arreglos) || !crudo.arreglos.every(esNumero)) delete limpio.arreglos
       return limpio
     })
 }
