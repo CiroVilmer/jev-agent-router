@@ -82,6 +82,7 @@ Cuando un subagente que ya terminó sigue (un `SendMessage`, el aviso de una tar
 Claude Code dispara `agent.spawn` de nuevo, con `resume`, y el modelo ya no se puede cambiar. El router
 no decide otra vez: reabre el registro que tenía (`src/retomados.ts`) o, si la sesión se reinició en el
 medio, lo recupera del historial. Si antes terminó una review de su tarea, cuenta como un arreglo.
+`primerFin` guarda cuándo terminó su trabajo original.
 
 ## Clasificadores (fase 2)
 
@@ -178,7 +179,7 @@ configuración de Claude Code.
 
 | Clave | Qué guarda | Tope |
 |---|---|---|
-| `historial:<sessionId>` | Un registro por subagente terminado de esa sesión (unos 450 B con la decisión). Cada sesión escribe solo la suya | 3000 registros por sesión. Al escribir se borran las sesiones cuyo último registro tiene 60 días o más y, si entre todas pasan de 3000, las más viejas |
+| `historial:<sessionId>` | Un registro por subagente terminado de esa sesión (unos 450 B con la decisión). Cada sesión escribe solo la suya | 4000 registros por sesión. Al escribir se borran las sesiones cuyo último registro tiene 60 días o más y, si entre todas pasan de 4000, las más viejas |
 | `ventanas` | Una entrada por ventana de 5 h: el % más alto visto y cuándo se vio por primera y última vez | Las 300 más recientes |
 | `sombra` | Las muestras del modo sombra | Las últimas 500 |
 
@@ -228,15 +229,17 @@ esperas (`trabajoMs`) y los arreglos.
 build-small · sonnet 5.6·high · 12 casos · 13k de salida · 8 min · arreglo después 3 de 9
 ```
 
-"Arreglo después" mira si en las 6 horas siguientes hubo un `fix` de la misma tarea o si retomaron al
-que la construyó tras una review. En un build, menos es mejor; en una review, dice cuántas encontraron
-algo. Un build que nadie revisó no cuenta.
+"Arreglo después" mira si en las 6 horas siguientes hubo un `fix` de la misma tarea, si retomaron al que
+la construyó tras una review o si volvieron a lanzar el mismo build. En un build, menos es mejor; en una
+review, dice cuántas encontraron algo. Un build que nadie revisó ni relanzó no entra en esa cuenta, y un
+subagente cortado (interrupción, error) no entra en ninguna. Los `[pin]` van en filas aparte. La tabla
+describe tu trabajo, no compara tareas parejas: a cada escalón le tocó otra cosa.
 
 **`/router ab <tipo> <A> <B>`** reparte las tareas de un tipo entre dos escalones, siempre el mismo
 para la misma tarea y sin que el modo hot los suba. Vale para todas las sesiones hasta
 `/router ab off`. Los `[pin]` y los fijados con `/router set` quedan afuera. `compare` muestra los dos
-lados aparte: el resto del historial no se sorteó. Con menos de 30 casos por lado, una diferencia
-puede ser azar.
+lados aparte, y son lo único que se puede comparar entre sí. Con menos de 30 casos por lado, una
+diferencia puede ser suerte.
 
 ## Talla de las reviews (fase 7)
 

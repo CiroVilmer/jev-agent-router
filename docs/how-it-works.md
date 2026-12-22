@@ -50,13 +50,13 @@ comes first, so "Implement Task 7: export and review queue" is a build:
 | 1 | starts with `fix`, `arregl…`, `correg…` | `fix` |
 | 2 | starts with `research`, `investig…` | `research` |
 | 3 | starts with `explore`, `map`, `relevar` | `explore` |
-| 4 | starts with `implement…` | build (size still unknown) |
+| 4 | starts with the verb `implement` (`implementing`, `implementar`) | build (size still unknown) |
 | 5 | starts with `transcri…`; with `extract`, unless it is about code ("extract the helper into utils"); with `read`, `leer`, `extraer` and names a document (pages, PDF, screenshot, table…); or `write … reading`, `write …: read …` | `extract` |
-| 6 | starts with `write` (except "write … tests/script/code/migration/parser/function"), `redactar`, `documentar`, `escribir` | `write` |
+| 6 | starts with `write` (except "write … tests/script/code/migration/parser/function"), `redactar`, `documentar`, `escribir`; unless it mentions a review: writing one is reviewing | `write` |
 | 7 | `re-review`, `re-revisión` anywhere | `re-review` |
 | 8 | `whole-branch` or `whole branch`, or `final` next to review/revisión | `review-final` |
 | 9 | `review`, `revis…` anywhere; or starts with `verif…`, `valid…`, `audit…`, `check` | `review` (then sized: `review-large` or `review-small`) |
-| 10 | starts with `task`, `tarea`, `T<n>` | build (size still unknown) |
+| 10 | starts with `task`, `tarea`, `T<n>`, or another form of `implement…` ("Implementation of…") | build (size still unknown) |
 | 11 | starts with `bitácora`; or `vault` anywhere | `write` |
 
 The exact regular expressions are in [`router/src/reglas.ts`](../router/src/reglas.ts). On the
@@ -236,22 +236,25 @@ A task comes from `Task N`, `Tarea N` or `TN` in the description. Without one, i
 The `opus` and `sonnet` aliases move to new models, and an effort level doesn't mean the same on each
 one. `/router compare [days]` groups the finished subagents by type, the model that answered and the
 effort that was sent, and shows cases, median output tokens, median working time and how often a fix
-followed (within 6 hours, in the same task). For a build, fewer fixes is better. For a review, it says
-how many found something. A build nobody reviewed isn't counted.
+followed (within 6 hours, in the same task). For a build, fewer fixes is better, and launching the same
+build again counts as one. For a review, it says how many found something. A build nobody reviewed or
+relaunched isn't counted there, and a subagent that was cut off (interrupted, an error) isn't counted at
+all. `[pin]` subagents get their own rows.
 
 `/router ab <type> <A> <B>` runs an A/B test with your normal work: each task of that type gets one of
 the two steps, always the same one for the same task, and the usage policy doesn't raise either. It is
 saved for all sessions until `/router ab off`. `[pin]` and `/router set` stay out of it. `compare` shows
 its two sides apart, because the rest of the history wasn't drawn at random.
 
-Both are observations of real work, not a benchmark: with fewer than about 30 cases per side, a
-difference can be chance.
+The main table describes your work, it doesn't compare like with like: each step got different tasks.
+Only the two sides of a test do, and with fewer than about 30 cases per side a difference can still be
+chance.
 
 Data lives in the plugin's store (a JSON file in Claude Code's config folder):
 
 | Key | Contents | Cap |
 |---|---|---|
-| `historial:<sessionId>` | One record per finished subagent: decision and reasons, times, the model that answered, the effort sent, tokens and fix rounds | 3000 records; sessions idle for 60 days are pruned |
+| `historial:<sessionId>` | One record per finished subagent: decision and reasons, times, the model that answered, the effort sent, tokens and fix rounds | 4000 records; sessions idle for 60 days are pruned |
 | `pruebas` | The A/B tests in progress | One per task type |
 | `ventanas` | Highest usage seen per 5-hour window | 300 windows |
 | `sombra` | Shadow-mode samples | 500 |

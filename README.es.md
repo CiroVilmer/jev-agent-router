@@ -2,7 +2,7 @@
 
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 ![Claude Code ≥ 2.1.293](https://img.shields.io/badge/Claude%20Code-%E2%89%A5%202.1.293-orange)
-![Tests: 452](https://img.shields.io/badge/tests-452%20pasan-brightgreen)
+![Tests: 559](https://img.shields.io/badge/tests-559%20pasan-brightgreen)
 
 [English](README.md) · **Español**
 
