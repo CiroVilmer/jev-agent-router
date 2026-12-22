@@ -14,6 +14,11 @@ describe('convencion', () => {
       expect(CONVENCION_AGENT.includes(v)).toBe(true)
   })
 
+  test('dice que model y effort se ignoran sin [pin], y qué esfuerzo lleva un [pin]', () => {
+    expect(CONVENCION_AGENT).toMatch(/omití `model` y `effort`/)
+    expect(CONVENCION_AGENT).toMatch(/Con `\[pin\]` y sin `effort`, el esfuerzo sale del tipo de tarea/)
+  })
+
   test('sin regla en la description', () => {
     expect(sinReglaDeDescription(['ninguna regla', 'jev → review (0.79)'])).toBe(true)
     expect(sinReglaDeDescription(['regla review'])).toBe(false)

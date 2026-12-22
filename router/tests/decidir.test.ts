@@ -79,7 +79,7 @@ describe('decidir', () => {
   test('apagado, fork y [pin] no se tocan', async () => {
     expect(await decidir(entrada(), ctx({ overrides: { ...OVERRIDES_INICIAL, activo: false } }))).toEqual({ tocar: false, motivos: ['router apagado'] })
     expect(await decidir(entrada({ fork: true }), ctx())).toEqual({ tocar: false, motivos: ['fork: hereda el modelo'] })
-    expect(await decidir(entrada({ descripcion: 'Review Task 6 [pin]' }), ctx())).toEqual({ tocar: false, motivos: ['[pin]: respeta lo que pidió Claude'] })
+    expect(await decidir(entrada({ descripcion: 'Review Task 6 [pin]' }), ctx())).toMatchObject({ tocar: false, tipo: 'review-small' })
   })
 
   test('fijado le gana a la política', async () => {

@@ -43,7 +43,7 @@ export const BASE: Record<Tipo, number> = {
 export const TECHO: Partial<Record<Tipo, number>> = { explore: 2 }
 
 export const MODELOS: readonly Modelo[] = ['haiku', 'sonnet', 'opus']
-const ESFUERZOS: readonly Esfuerzo[] = ['low', 'medium', 'high', 'xhigh', 'max']
+export const ESFUERZOS: readonly Esfuerzo[] = ['low', 'medium', 'high', 'xhigh', 'max']
 
 export function formatEscalon(e: Escalon): string {
   return e.esfuerzo ? `${e.modelo}·${e.esfuerzo}` : e.modelo

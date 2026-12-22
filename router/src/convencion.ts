@@ -7,7 +7,8 @@ import type { Subagente } from '../types'
  */
 export const CONVENCION_AGENT =
   'Router de subagentes activo. El router elige el modelo y el esfuerzo de cada subagente: omití ' +
-  '`model` (se ignora salvo que la description tenga `[pin]`), aunque te hayan pedido un modelo. ' +
+  '`model` y `effort` (se ignoran salvo que la description tenga `[pin]`), aunque te hayan pedido un ' +
+  'modelo. Con `[pin]` y sin `effort`, el esfuerzo sale del tipo de tarea. ' +
   'Empezá `description` con el verbo del tipo de tarea: Implement (construir o editar), Review ' +
   '(verificar o revisar sin editar), Re-review (revisar de nuevo tras un arreglo), Fix (arreglar ' +
   'hallazgos), Explore (leer o mapear código), Research (investigar afuera), Write (redactar ' +

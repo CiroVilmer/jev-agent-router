@@ -37,6 +37,8 @@ export function textoLinea(ultimo: Subagente | undefined): string | undefined {
   const d = ultimo.descripcion.trim()
   const descripcion = d.length > LARGO_DESCRIPCION ? `${d.slice(0, LARGO_DESCRIPCION - 1)}…` : d
   if (ultimo.escalon === null) return `router · ${descripcion} → ${ultimo.pedido} ${sinTocar(ultimo.motivos)}`
+  // El modelo de un [pin] lo pidió Claude: la marca dice más que quién decidió el tipo.
+  if (ultimo.motivos[0]?.startsWith('[pin]')) return `router · ${descripcion} → ${ultimo.elegido} [pin]`
   const partes = [`router · ${descripcion} → ${ultimo.elegido}`]
   const motivo = motivoCorto(ultimo.motivos)
   if (motivo) partes.push(motivo)

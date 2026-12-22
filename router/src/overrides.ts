@@ -186,6 +186,11 @@ export function tienePin(descripcion: string): boolean {
   return /\[pin\]/i.test(descripcion)
 }
 
+/** La description sin la marca, para que un `[pin]` adelante no les esconda el verbo a las reglas. */
+export function sinPin(descripcion: string): string {
+  return descripcion.replace(/\s*\[pin\]\s*/gi, ' ').trim()
+}
+
 /**
  * La sección `router:pin` del system prompt: le saca a Claude la elección del modelo y le pide usar
  * ese razonamiento en descomponer y paralelizar sin conflictos. Cómo nombrar los subagentes va en

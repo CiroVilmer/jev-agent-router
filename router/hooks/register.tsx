@@ -16,7 +16,7 @@ import { separarUrlLocal, taparSecretos } from '../src/clasificadores/urlLocal'
 import { conTope } from '../src/clasificadores/tope'
 import { avisoConvencion, CONVENCION_AGENT } from '../src/convencion'
 import type { Decision } from '../src/decidir'
-import { decidir, motivoError } from '../src/decidir'
+import { decidir, ESFUERZO_DE, motivoError } from '../src/decidir'
 import type { HistorialSesion } from '../src/historial'
 import {
   agregarRegistro,
@@ -41,7 +41,7 @@ import { textoResumen } from '../src/resumen'
 import { tallaBuildDe, tareaDe } from '../src/registro'
 import { clasificarPorReglas } from '../src/reglas'
 import { retomar, subDeRegistro } from '../src/retomados'
-import { formatEscalon, tablaDe } from '../src/taxonomia'
+import { ESFUERZOS, formatEscalon, tablaDe } from '../src/taxonomia'
 import { textoLinea } from '../src/ui/linea'
 import { DECISIONES_EN_PANEL, vistaPanel } from '../src/ui/panel'
 import { observarVentana, resumenVentanas, ventanasDe } from '../src/ventanas'
@@ -320,6 +320,23 @@ export async function reabrir($: EngineInterface, agentId: string): Promise<void
   } catch {
     // Registrar es secundario.
   }
+}
+
+/**
+ * El primer paso de un `[pin]`: si la llamada a Agent o la definición del agente le pusieron un
+ * esfuerzo, ese gana y queda anotado. Si no se puede saber, no se toca.
+ */
+export async function verPin($: EngineInterface, sub: Subagente): Promise<Subagente> {
+  const info = await $.agent.list().then(l => l.find(a => a.id === sub.agentId), () => undefined)
+  let visto: Subagente = { ...sub, pin: 'visto' }
+  if (!info || info.effort !== undefined) {
+    const propio = ESFUERZOS.find(x => x === info?.effort)
+    const escalon = { modelo: sub.escalon!.modelo, ...(propio ? { esfuerzo: propio } : {}) }
+    const motivo = info ? `esfuerzo pedido: ${info.effort}` : 'no pude ver su esfuerzo: queda el de la sesión'
+    visto = { ...visto, escalon, elegido: formatEscalon(escalon), motivos: [...sub.motivos.filter(m => !m.startsWith(ESFUERZO_DE)), motivo] }
+  }
+  await update($, subagentesAtom, lista => lista.map(s => (s.agentId === sub.agentId ? { ...s, pin: visto.pin, escalon: visto.escalon, elegido: visto.elegido, motivos: visto.motivos } : s)))
+  return visto
 }
 
 /** Lee el historial de todas las sesiones (y la clave vieja, si sigue). Una clave que falla queda con `registros: null`. */
@@ -631,18 +648,20 @@ ${CONVENCION_AGENT}` }
 
     if (resultado.agentId !== undefined) {
       const pedido = e.model ?? 'inherit'
-      // Un subagente que el router no tocó ([pin], /router off, un error) igual entra en las
-      // métricas, con el tipo de las reglas, como en la línea base. Un build sin talla queda null.
+      // Un subagente que el router no tocó (/router off, un error) igual entra en las métricas, con
+      // el tipo de las reglas, como en la línea base; un build sin talla queda null. Un [pin] trae
+      // el suyo, y el esfuerzo que le toca.
       const porReglas = e.fork ? null : (clasificarPorReglas(e.description, e.subagentType)?.tipo ?? null)
       const sub: Subagente = {
         agentId: resultado.agentId,
         descripcion: e.description,
         tarea: tareaDe(e.description),
-        tipo: decision.tocar ? decision.tipo : porReglas === 'build' ? null : porReglas,
+        tipo: decision.tipo ?? (porReglas === 'build' ? null : porReglas),
         pedido,
         modeloEfectivo: e.model ?? e.parentModel,
-        elegido: decision.tocar ? formatEscalon(decision.escalon) : pedido,
-        escalon: decision.tocar ? decision.escalon : null,
+        elegido: decision.escalon ? formatEscalon(decision.escalon) : pedido,
+        escalon: decision.escalon ?? null,
+        ...(!decision.tocar && decision.escalon ? { pin: 'por-ver' as const } : {}),
         motivos: decision.motivos,
         // Sin model el subagente hereda el del padre: se compara contra ese, no contra 'inherit'.
         reasignado: decision.tocar && !(e.model ?? e.parentModel).toLowerCase().includes(decision.escalon.modelo),
@@ -693,8 +712,9 @@ ${CONVENCION_AGENT}` }
 
   on('turn.step', async function* ($, e, next) {
     if (e.agentId === undefined) return yield* next(e)
-    const subs = await read($, subagentesAtom)
-    const escalon = subs.find(s => s.agentId === e.agentId)?.escalon
+    let sub = (await read($, subagentesAtom)).find(s => s.agentId === e.agentId)
+    if (sub?.pin === 'por-ver') sub = await verPin($, sub)
+    const escalon = sub?.escalon
     // Solo si el paso corre en el modelo elegido (alias o id resuelto): tras un fallback de
     // modelo no se fuerza un esfuerzo pensado para otro.
     const aplica = escalon?.esfuerzo !== undefined && e.model.toLowerCase().includes(escalon.modelo)

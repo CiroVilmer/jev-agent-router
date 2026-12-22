@@ -1,14 +1,14 @@
 import type { Escalon, Modelo, Overrides, Tipo } from '../types'
 import type { Clasificacion, Clasificador } from './clasificadores'
 import { TALLAS } from './clasificadores'
-import { tienePin } from './overrides'
+import { sinPin, tienePin } from './overrides'
 import type { EstadoPolitica } from './politica'
 import { subir } from './politica'
 import { clasificarPorReglas } from './reglas'
 import { resumir } from './resumen'
 import { tallaDeReview } from './tallaReview'
 import type { Tabla } from './taxonomia'
-import { BASE, ESCALERA, formatEscalon, TECHO, TIPOS, TOPE } from './taxonomia'
+import { BASE, ESCALERA, formatEscalon, MODELOS, TECHO, TIPOS, TOPE } from './taxonomia'
 
 export type EntradaDecision = {
   descripcion: string
@@ -23,13 +23,17 @@ export type EntradaDecision = {
 export type Contexto = { overrides: Overrides; politica: EstadoPolitica; clasificar: Clasificador; tabla?: Tabla; decideReviews: boolean }
 
 export type Decision =
-  | { tocar: false; motivos: string[] }
+  /** El modelo queda como lo pidió Claude. Un `[pin]` igual trae su tipo y, con `escalon`, el esfuerzo que le toca. */
+  | { tocar: false; motivos: string[]; tipo?: Tipo; escalon?: Escalon }
   | { tocar: true; tipo: Tipo; escalon: Escalon; motivos: string[] }
 
 /** El motivo de una decisión que falló, recortado a 80 caracteres como el detalle del clasificador. */
 export function motivoError(error: unknown): string {
   return `error del router: ${String(error)}`.slice(0, 80)
 }
+
+/** Cómo empieza el motivo del esfuerzo de un `[pin]`; si traía uno propio, register.tsx lo reemplaza. */
+export const ESFUERZO_DE = 'esfuerzo de '
 
 const REVIEWS: readonly Tipo[] = ['review-final', 'review', 're-review']
 
@@ -53,12 +57,25 @@ export function motivoPolitica(base: number, i: number): string | null {
   return i > base ? `política +${i - base}` : null
 }
 
-export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision> {
-  if (!c.overrides.activo) return { tocar: false, motivos: ['router apagado'] }
-  if (e.fork) return { tocar: false, motivos: ['fork: hereda el modelo'] }
-  if (tienePin(e.descripcion)) return { tocar: false, motivos: ['[pin]: respeta lo que pidió Claude'] }
+/**
+ * El escalón de un `[pin]`: el modelo que pidió Claude con el esfuerzo de su tipo. Si el tipo corre en
+ * otro modelo, el escalón más cercano del pedido, y al subir de modelo nunca `low`: sonnet·low revisa
+ * menos su trabajo. null si no pidió modelo o si no está en la escalera (fable): hereda todo.
+ */
+export function escalonDePin(pedido: string | undefined, delTipo: Escalon): Escalon | null {
+  const modelo = MODELOS.find(m => pedido?.toLowerCase().includes(m))
+  if (!modelo) return null
+  const e = ajustarAPermitidos(delTipo, [modelo])
+  return e.esfuerzo === 'low' && delTipo.modelo !== modelo ? { modelo, esfuerzo: 'medium' } : e
+}
 
-  const motivos: string[] = []
+export async function decidir(pedido: EntradaDecision, c: Contexto): Promise<Decision> {
+  if (!c.overrides.activo) return { tocar: false, motivos: ['router apagado'] }
+  if (pedido.fork) return { tocar: false, motivos: ['fork: hereda el modelo'] }
+  const pin = tienePin(pedido.descripcion)
+  const e = pin ? { ...pedido, descripcion: sinPin(pedido.descripcion) } : pedido
+
+  const motivos: string[] = pin ? ['[pin]: respeta el modelo que pidió Claude'] : []
   const regla = clasificarPorReglas(e.descripcion, e.subagentType)
   let tipo: Tipo
   if (regla && regla.tipo !== 'build') {
@@ -106,6 +123,12 @@ export async function decidir(e: EntradaDecision, c: Contexto): Promise<Decision
     if (mp !== null) motivos.push(mp)
     if (techo[tipo] !== undefined && deseado > techo[tipo]!) motivos.push(`techo de ${tipo}`)
     escalon = ESCALERA[i]!
+  }
+
+  if (pin) {
+    const propio = escalonDePin(e.modeloPedido, escalon)
+    if (!propio) return { tocar: false, tipo, motivos }
+    return { tocar: false, tipo, escalon: propio, motivos: [...motivos, `${ESFUERZO_DE}${tipo}: ${propio.esfuerzo}`] }
   }
 
   const final = ajustarAPermitidos(escalon, c.overrides.permitidos)

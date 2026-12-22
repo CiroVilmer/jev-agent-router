@@ -44,6 +44,11 @@ describe('línea informativa', () => {
     expect(textoLinea(sub({ ...base, motivos: ['fork: hereda el modelo'] }))!.endsWith('→ sonnet [fork]')).toBe(true)
   })
 
+  test('un [pin] con el esfuerzo de su tipo muestra el escalón y la marca, no quién decidió el tipo', () => {
+    const s = sub({ descripcion: 'Re-review Task 2', elegido: 'opus·medium', motivos: ['[pin]: respeta el modelo que pidió Claude', 'regla re-review', 'esfuerzo de re-review: medium'] })
+    expect(textoLinea(s)).toBe('router · Re-review Task 2 → opus·medium [pin]')
+  })
+
   test('no repite el statusline ni el modo de la política', () => {
     const t = textoLinea(sub({ motivos: ['regla fix', 'política +2'] })) ?? ''
     expect(/%|7d|contexto|reset|subiendo|reasignad/.test(t)).toBe(false)

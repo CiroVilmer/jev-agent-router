@@ -53,6 +53,11 @@ export type Subagente = {
   modo?: 'fuego' | 'sobra' | 'normal'
   /** El `tool_use_id` de la llamada a Agent que lo lanzó: une el spawn con su `tool.call`. */
   toolUseId?: string
+  /**
+   * Un `[pin]` con el esfuerzo de su tipo. `por-ver` hasta su primer paso: ahí se mira si la llamada
+   * o la definición del agente traían uno propio, que gana.
+   */
+  pin?: 'por-ver' | 'visto'
   /** Cuántas veces siguió después de terminar (un SendMessage, el aviso de una tarea en segundo plano). */
   retomas?: number
   /** Cuándo se lo retomó para arreglar lo que encontró una review de su tarea (src/retomados.ts). */
