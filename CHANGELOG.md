@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
 ### Added
 
 - `extract` task type (sonnet·high, `modeloExtract` in `/config`): reading or transcribing documents,
@@ -36,7 +38,6 @@ All notable changes to this project are documented here. The format follows
   session's. An effort set in the Agent call or in the agent's definition still wins, and a `[pin]`
   without `model` still inherits everything.
 - The history keeps sessions for 60 days (was 14) and up to 4,000 records (was 3,000).
-
 - Base step of `build-small` and `research`: sonnet·high (was sonnet·medium). With hot mode, the
   policy now raises them from there: opus·medium at +1 and opus·high at +2. The owner's choice
   after the `sonnet` alias moved to Sonnet 5.6; not measured on the bench. To keep the old step,
@@ -134,7 +135,8 @@ First public release of the `router` mod.
 - Offline bench of 729 anonymized real subagents, with scripts to extract, label, compare and
   simulate policies.
 
-[Unreleased]: https://github.com/CiroVilmer/jev-agent-router/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/CiroVilmer/jev-agent-router/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/CiroVilmer/jev-agent-router/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/CiroVilmer/jev-agent-router/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/CiroVilmer/jev-agent-router/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/CiroVilmer/jev-agent-router/releases/tag/v0.1.0

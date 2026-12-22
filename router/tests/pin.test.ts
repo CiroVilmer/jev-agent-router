@@ -36,7 +36,7 @@ describe('escalonDePin', () => {
 
 describe('decidir con [pin]', () => {
   test('no toca el modelo, pero dice el tipo y el esfuerzo que le toca', async () => {
-    const d = await decidir(pedido({ descripcion: 'Re-review Task 4: SRC-05 [pin]' }), ctx())
+    const d = await decidir(pedido({ descripcion: 'Re-review Task 4: DOC-05 [pin]' }), ctx())
     expect(d).toEqual({
       tocar: false, tipo: 're-review', escalon: { modelo: 'opus', esfuerzo: 'medium' },
       motivos: ['[pin]: respeta el modelo que pidió Claude', 'regla re-review', 'esfuerzo de re-review: medium'],
