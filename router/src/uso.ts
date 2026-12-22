@@ -3,6 +3,8 @@ import type { Subagente, Tokens } from '../types'
 /** Lo que trae `turn.complete` de un turno del subagente; `usage` falta si no hubo respuesta. */
 export type Turno = {
   durationMs: number
+  /** Por qué terminó: `answer` si respondió. */
+  reason?: string
   usage?: {
     model: string
     input_tokens: number
@@ -13,8 +15,8 @@ export type Turno = {
 }
 
 /** Le suma al subagente un turno terminado. Uno retomado tiene varios. */
-export function sumarTurno(s: Subagente, { durationMs, usage }: Turno): Subagente {
-  const con: Subagente = { ...s, trabajoMs: (s.trabajoMs ?? 0) + durationMs }
+export function sumarTurno({ cortado: _antes, ...s }: Subagente, { durationMs, usage, reason = 'answer' }: Turno): Subagente {
+  const con: Subagente = { ...s, trabajoMs: (s.trabajoMs ?? 0) + durationMs, ...(reason === 'answer' ? {} : { cortado: true as const }) }
   if (!usage) return con
   const antes: Tokens = s.tokens ?? { salida: 0, entrada: 0, cache: 0 }
   return {

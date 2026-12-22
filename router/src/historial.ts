@@ -25,19 +25,21 @@ export type Registro = {
   /** Identifica al subagente: si se lo retoma, su registro se reemplaza en vez de sumarse otro. */
   agentId?: string
   retomas?: number
+  primerFin?: number
   arreglos?: number[]
   /** Lo que pasó de verdad: el modelo que respondió, el esfuerzo que salió, los tokens y el tiempo. */
   modeloReal?: string
   esfuerzoReal?: Subagente['esfuerzoReal']
   tokens?: Tokens
   trabajoMs?: number
+  cortado?: true
 }
 
 export const MAX_DESCRIPCION = 100
 const MODOS: readonly Modo[] = ['fuego', 'sobra', 'normal']
 
-/** Tope de registros: por sesión y, sumando todas las sesiones, el que dispara la poda. */
-export const MAX_HISTORIAL = 3000
+/** Tope de registros: por sesión y, sumando todas las sesiones, el que dispara la poda. Son unos 2,6 MB. */
+export const MAX_HISTORIAL = 4000
 /**
  * Una sesión cuyo último registro tiene esta antigüedad o más se borra al podar. Comparar modelos y
  * esfuerzos necesita semanas de uso. Con el tope de registros, el store queda lejos de sus 4 MiB.
@@ -79,11 +81,13 @@ export function registroDe(s: Subagente, sesion: string): Registro | null {
     ...(s.modo ? { modo: s.modo } : {}),
     agentId: s.agentId,
     ...(s.retomas ? { retomas: s.retomas } : {}),
+    ...(s.primerFin !== undefined ? { primerFin: s.primerFin } : {}),
     ...(s.arreglos ? { arreglos: [...s.arreglos] } : {}),
     ...(s.modeloReal !== undefined ? { modeloReal: s.modeloReal } : {}),
     ...(s.esfuerzoReal !== undefined ? { esfuerzoReal: s.esfuerzoReal } : {}),
     ...(s.tokens ? { tokens: { ...s.tokens } } : {}),
     ...(s.trabajoMs !== undefined ? { trabajoMs: s.trabajoMs } : {}),
+    ...(s.cortado ? { cortado: true as const } : {}),
   }
 }
 
@@ -135,6 +139,8 @@ export function historialDe(valor: unknown): Registro[] {
       if (typeof crudo.esfuerzoReal !== 'string' && !esNumero(crudo.esfuerzoReal)) delete limpio.esfuerzoReal
       if (!esTokens(crudo.tokens)) delete limpio.tokens
       if (!esNumero(crudo.trabajoMs)) delete limpio.trabajoMs
+      if (!esNumero(crudo.primerFin)) delete limpio.primerFin
+      if (crudo.cortado !== true) delete limpio.cortado
       return limpio
     })
 }
@@ -143,10 +149,14 @@ export function historialDe(valor: unknown): Registro[] {
 const claveRegistro = (r: { sesion: string | null; inicio: number; pedido: string; descripcion?: string }) =>
   `${r.sesion}|${r.inicio}|${r.pedido}|${(r.descripcion ?? '').slice(0, MAX_DESCRIPCION)}`
 
-/** `a` y después los de `b` que no estén en `a` (misma sesión, inicio, pedido y descripción). */
+/**
+ * `a` y después los de `b` que no estén en `a`: el mismo `agentId` (la sesión puede cambiar de id con
+ * un `/clear`) o, en los viejos, la misma sesión, inicio, pedido y descripción.
+ */
 export function unirRegistros(a: readonly Registro[], b: readonly Registro[]): Registro[] {
   const vistos = new Set(a.map(claveRegistro))
-  return [...a, ...b.filter(r => !vistos.has(claveRegistro(r)))]
+  const agentes = new Set(a.flatMap(r => r.agentId ?? []))
+  return [...a, ...b.filter(r => !vistos.has(claveRegistro(r)) && !(r.agentId !== undefined && agentes.has(r.agentId)))]
 }
 
 /** Una decisión del router como la muestran la pestaña Historial y el export. */

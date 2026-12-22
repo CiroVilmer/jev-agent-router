@@ -256,6 +256,11 @@ describe('claves del historial', () => {
   })
 })
 
+test('unirRegistros no repite un subagente que ya está, aunque la sesión haya cambiado de id', () => {
+  const guardado = reg({ sesion: 's1', agentId: 'ag-1' })
+  expect(unirRegistros([guardado], [reg({ sesion: 's2', agentId: 'ag-1' }), reg({ sesion: 's2', agentId: 'ag-2' })]).map(r => r.agentId)).toEqual(['ag-1', 'ag-2'])
+})
+
 describe('clavesAPodar', () => {
   const ahora = 100 * DIA
   const sesion = (clave: string, ...fines: number[]) => ({ clave, registros: fines.map(fin => reg({ fin })) })

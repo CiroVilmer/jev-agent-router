@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from 'claude-code/testing'
 import type { Registro } from '../src/historial'
 import { comparar, filasDe, huboArreglo, nombreModelo } from '../src/comparar'
+import { fechaLocal } from '../src/historialMarkdown'
 import { parsearComando } from '../src/overrides'
 
 const MIN = 60_000
@@ -13,7 +14,7 @@ const review = (c: Partial<Registro> = {}) => reg({ tipo: 'review-small', modelo
 describe('huboArreglo', () => {
   test('un build revisado: sí, si después lo retomaron para arreglar o hubo un fix de la tarea', () => {
     expect(huboArreglo(reg({}), [reg({}), review()])).toBe(false)
-    const retomado = reg({ arreglos: [16 * MIN], fin: 20 * MIN })
+    const retomado = reg({ arreglos: [16 * MIN], primerFin: 10 * MIN, fin: 20 * MIN })
     expect(huboArreglo(retomado, [retomado, review()])).toBe(true)
     expect(huboArreglo(reg({}), [reg({}), review(), reg({ tipo: 'fix', inicio: 16 * MIN })])).toBe(true)
   })
@@ -30,6 +31,20 @@ describe('huboArreglo', () => {
     expect(huboArreglo(review(), todos({ inicio: 16 * MIN, sesion: 's2' }))).toBe(false)
     // Otro plan de la misma sesión vuelve a usar "Task 1" horas después.
     expect(huboArreglo(review(), todos({ inicio: 15 * MIN + 7 * 60 * MIN }))).toBe(false)
+  })
+
+  test('una review retomada para verificar se cuenta desde que terminó la primera vez', () => {
+    const r = review({ primerFin: 15 * MIN, fin: 23 * MIN, retomas: 1 })
+    expect(huboArreglo(r, [r, reg({ tipo: 'fix', inicio: 16 * MIN })])).toBe(true)
+  })
+
+  test('un build que se volvió a lanzar igual falló, aunque nadie lo haya revisado', () => {
+    const primero = reg({ descripcion: 'Implement Task 1: x' })
+    const otra = reg({ descripcion: 'Implement Task 1: x [pin]', tipo: 'build-large', inicio: 12 * MIN, fin: 14 * MIN })
+    expect(huboArreglo(primero, [primero, otra])).toBe(true)
+    expect(huboArreglo(otra, [primero, otra])).toBe(null)
+    // Otro plan que reusa el número tiene otra description.
+    expect(huboArreglo(primero, [primero, { ...otra, descripcion: 'Implement Task 1: y' }])).toBe(null)
   })
 
   test('los otros tipos y los que no nombran una tarea no se miden', () => {
@@ -51,8 +66,14 @@ describe('filasDe', () => {
     ])
   })
 
-  test('los registros de antes, sin el modelo real, quedan afuera', () => {
-    expect(filasDe([reg({ modeloReal: undefined })])).toEqual([])
+  test('los registros de antes, sin el modelo real, quedan afuera, y los cortados también', () => {
+    expect(filasDe([reg({ modeloReal: undefined }), reg({ cortado: true })])).toEqual([])
+  })
+
+  test('los [pin] van aparte: los eligió Claude, no la tabla', () => {
+    expect(filasDe([reg({}), reg({ motivos: ['[pin]: respeta el modelo que pidió Claude', 'regla build'] })]).map(f => f.corrio)).toEqual([
+      'sonnet 5.6·high', 'sonnet 5.6·high [pin]',
+    ])
   })
 })
 
@@ -65,15 +86,15 @@ test('nombreModelo acorta el id', () => {
 
 describe('comparar', () => {
   test('el texto: una línea por fila y cómo leerlo', () => {
-    const texto = comparar([reg({ arreglos: [16 * MIN], fin: 20 * MIN }), review()], 30 * MIN, 30, {})
+    const texto = comparar([reg({ arreglos: [16 * MIN], primerFin: 10 * MIN, fin: 20 * MIN }), review(), reg({ tarea: 'Tarea 9', cortado: true })], 30 * MIN, 30, {})
     expect(texto.split('\n')).toEqual([
-      'Router: 2 subagentes de los últimos 30 días, por el modelo y el esfuerzo que corrieron',
+      `Router: 2 subagentes de los últimos 30 días, por el modelo y el esfuerzo que corrieron (hay datos desde el ${fechaLocal(0)}; 1 cortado no cuenta)`,
       '',
       'review-small · opus 5.6·medium · 1 caso · 1k de salida · 5 min · arreglo después 1 de 1',
       'build-small · sonnet 5.6·high · 1 caso · 1k de salida · 5 min · arreglo después 1 de 1',
       '',
       'Salida y minutos son medianas. "Arreglo después": en un build, menos es mejor; en una review, cuántas encontraron algo.',
-      'Con menos de 30 casos por lado, una diferencia puede ser azar.',
+      'Estas filas no comparan tareas parejas: a cada escalón le tocó otro trabajo. Para elegir entre dos, usá /router ab.',
     ])
   })
 
@@ -87,6 +108,7 @@ describe('comparar', () => {
       'Prueba de build-small',
       'A · sonnet 5.6·medium · 1 caso · 1k de salida · 5 min',
       'B · sonnet 5.6·high · 1 caso · 1k de salida · 5 min',
+      'Se reparten al azar, así que se pueden comparar. Con menos de 30 casos por lado, una diferencia puede ser suerte.',
     ].join('\n'))
   })
 

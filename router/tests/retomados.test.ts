@@ -42,12 +42,12 @@ describe('esRondaDeArreglo', () => {
 describe('retomar', () => {
   test('lo reabre sin tocar la decisión, y anota el arreglo', () => {
     const b = sub({})
-    expect(retomar(b, [b, review({})], 50)).toEqual({ ...b, fin: null, retomas: 1, arreglos: [50] })
+    expect(retomar(b, [b, review({})], 50)).toEqual({ ...b, fin: null, primerFin: 10, retomas: 1, arreglos: [50] })
   })
 
   test('sin arreglo solo suma la retoma', () => {
-    const b = sub({ retomas: 1, arreglos: [15] })
-    expect(retomar(b, [b], 50)).toEqual({ ...b, fin: null, retomas: 2, arreglos: [15] })
+    const b = sub({ retomas: 1, arreglos: [15], primerFin: 8 })
+    expect(retomar(b, [b], 50)).toEqual({ ...b, fin: null, primerFin: 8, retomas: 2, arreglos: [15] })
   })
 })
 
@@ -101,6 +101,7 @@ function preparar(on: On, inicial: Record<string, unknown> = {}) {
   const modelos: (string | undefined)[] = []
   let n = 0
   on('agent.spawn', async (_$, e) => {
+    if (e.description === 'negada') return { deny: 'no' }
     modelos.push(e.model)
     return { model: e.model ?? 'inherit', agentId: e.resume?.agentId ?? `ag-${++n}` }
   })
@@ -145,6 +146,31 @@ describe('agent.spawn de un subagente retomado', () => {
     await $.turn.complete({ ...FIN, agentId: 'ag-viejo' })
     await hasta(() => registros()[0]?.retomas === 1)
     expect(registros()).toHaveLength(1)
+  })
+
+  test('en otro proceso también cuenta el arreglo: la review está en el historial', async ($, on) => {
+    const build = registroDe(sub({ agentId: 'ag-b', inicio: AHORA - 60 * MIN, fin: AHORA - 40 * MIN }), 'ses-1')
+    const rev = registroDe(review({ agentId: 'ag-r', inicio: AHORA - 39 * MIN, fin: AHORA - 30 * MIN }), 'ses-1')
+    const { registros, hasta } = preparar(on, { 'historial:ses-1': [build, rev] })
+    await $.agent.spawn({ ...SPAWN, prompt: 'Arreglá.', resume: { agentId: 'ag-b' } })
+    await $.turn.complete({ ...FIN, agentId: 'ag-b' })
+    await hasta(() => registros()[0]?.retomas === 1)
+    expect(registros()[0]).toMatchObject({ arreglos: [AHORA], primerFin: AHORA - 40 * MIN })
+    expect(registros()).toHaveLength(2)
+  })
+
+  test('si la retoma se niega, el registro queda como estaba', async ($, on) => {
+    const { registros, hasta } = preparar(on)
+    await $.agent.spawn(SPAWN)
+    await $.turn.complete({ ...FIN, agentId: 'ag-1' })
+    await hasta(() => registros().length === 1)
+    const r = await $.agent.spawn({ ...SPAWN, description: 'negada', resume: { agentId: 'ag-1' } })
+    expect(r.deny).toBe('no')
+    // La siguiente, que sí sale, es la primera que cuenta.
+    await $.agent.spawn({ ...SPAWN, resume: { agentId: 'ag-1' } })
+    await $.turn.complete({ ...FIN, turnId: 't-2', agentId: 'ag-1' })
+    await hasta(() => registros()[0]?.retomas !== undefined)
+    expect(registros()[0]?.retomas).toBe(1)
   })
 
   test('si no hay rastro del subagente, sigue sin que el router lo toque', async ($, on) => {

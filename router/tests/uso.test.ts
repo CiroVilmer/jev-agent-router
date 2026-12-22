@@ -22,8 +22,16 @@ describe('sumarTurno', () => {
     expect(sumarTurno(uno, { usage: USO, durationMs: 500 })).toMatchObject({ tokens: { salida: 1000, entrada: 100, cache: 1800 }, trabajoMs: 2500 })
   })
 
-  test('sin uso (lo interrumpieron) solo suma el tiempo', () => {
+  test('sin uso solo suma el tiempo', () => {
     expect(sumarTurno(sub(), { durationMs: 300 })).toEqual(sub({ trabajoMs: 300 }))
+  })
+
+  test('uno que no llegó a responder queda cortado, hasta que lo retoman y responde', () => {
+    const cortado = sumarTurno(sub(), { usage: USO, durationMs: 300, reason: 'error' })
+    expect(cortado.cortado).toBe(true)
+    expect(sumarTurno(sub(), { durationMs: 1, reason: 'aborted' }).cortado).toBe(true)
+    expect(registroDe({ ...cortado, fin: 9 }, 's1')).toMatchObject({ cortado: true })
+    expect(sumarTurno(cortado, { usage: USO, durationMs: 300, reason: 'answer' })).not.toHaveProperty('cortado')
   })
 })
 

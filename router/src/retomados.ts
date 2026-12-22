@@ -23,6 +23,7 @@ export function retomar(s: Subagente, subs: readonly Subagente[], ahora: number)
   return {
     ...s,
     fin: null,
+    ...(s.primerFin === undefined && s.fin !== null ? { primerFin: s.fin } : {}),
     retomas: (s.retomas ?? 0) + 1,
     ...(esRondaDeArreglo(subs, s) ? { arreglos: [...(s.arreglos ?? []), ahora] } : {}),
   }

@@ -302,22 +302,29 @@ export async function guardarRegistro($: EngineInterface, sub: Subagente): Promi
 }
 
 /**
- * Reabre un subagente que sigue después de terminar. Si lo lanzó otro proceso de la misma sesión, lo
- * recupera del historial; si no hay rastro, no lo toca. Nunca rechaza: el subagente ya siguió.
+ * Los subagentes de esta sesión que ya están en el historial. Al reabrir uno hacen falta si los lanzó
+ * otro proceso: él mismo, y la review que dice si lo retoman para arreglar. Vacío si no se pueden leer.
  */
-export async function reabrir($: EngineInterface, agentId: string): Promise<void> {
+export async function leerGuardados($: EngineInterface): Promise<Subagente[]> {
   try {
-    const ahora = await $.clock.now()
-    let guardado: Subagente | null = null
-    if (!(await read($, subagentesAtom)).some(s => s.agentId === agentId)) {
-      const registro = historialDe(await $.store.get(claveHistorial(await $.session.id()))).find(r => r.agentId === agentId)
-      guardado = registro ? subDeRegistro(registro) : null
-      if (!guardado) return
-    }
+    return historialDe(await $.store.get(claveHistorial(await $.session.id()))).flatMap(r => subDeRegistro(r) ?? [])
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Reabre un subagente que sigue después de terminar: el de la memoria o, si lo lanzó otro proceso de la
+ * misma sesión, el guardado. Si no hay rastro, no lo toca. Nunca rechaza: el subagente ya siguió.
+ */
+export async function reabrir($: EngineInterface, agentId: string, guardados: readonly Subagente[], ahora: number): Promise<void> {
+  try {
     await update($, subagentesAtom, lista => {
       const s = lista.find(x => x.agentId === agentId)
-      if (s) return lista.map(x => (x === s ? retomar(s, lista, ahora) : x))
-      return guardado ? [...lista, retomar(guardado, lista, ahora)].slice(-200) : lista
+      const todos = [...lista, ...guardados]
+      if (s) return lista.map(x => (x === s ? retomar(s, todos, ahora) : x))
+      const guardado = guardados.find(x => x.agentId === agentId)
+      return guardado ? [...lista, retomar(guardado, todos, ahora)].slice(-200) : lista
     })
     await refrescarLinea($)
   } catch {
@@ -644,9 +651,11 @@ ${CONVENCION_AGENT}` }
 
   on('agent.spawn', async ($, e, next) => {
     // Un subagente que ya existía y sigue: su modelo no se puede cambiar, así que no hay nada que decidir.
+    // Lo guardado se lee antes de que arranque, así su primer paso ya encuentra el esfuerzo.
     if (e.resume !== undefined) {
+      const [guardados, desde] = await Promise.all([leerGuardados($), $.clock.now()])
       const seguido = await next(e)
-      if (seguido.deny === undefined) await reabrir($, e.resume.agentId)
+      if (seguido.deny === undefined) await reabrir($, e.resume.agentId, guardados, desde)
       return seguido
     }
     const ahora = await $.clock.now()

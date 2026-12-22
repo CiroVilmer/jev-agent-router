@@ -64,6 +64,8 @@ export type Subagente = {
   pin?: 'por-ver' | 'visto'
   /** Cuántas veces siguió después de terminar (un SendMessage, el aviso de una tarea en segundo plano). */
   retomas?: number
+  /** Cuándo terminó la primera vez, si lo retomaron: `fin` pasa a ser el último. */
+  primerFin?: number
   /** Cuándo se lo retomó para arreglar lo que encontró una review de su tarea (src/retomados.ts). */
   arreglos?: number[]
   /** El id del modelo que respondió. El alias elegido no dice la versión: opus fue 5.5 y después 5.6. */
@@ -73,6 +75,8 @@ export type Subagente = {
   tokens?: Tokens
   /** La suma de sus turnos. Entre `inicio` y `fin` puede haber horas de espera si lo retomaron. */
   trabajoMs?: number
+  /** Su último turno no terminó en una respuesta (interrupción, error, rechazo): no sirve para comparar. */
+  cortado?: true
 }
 
 export type Pestana = 'curso' | 'metricas' | 'historial'
