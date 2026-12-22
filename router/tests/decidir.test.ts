@@ -140,9 +140,9 @@ describe('Jev decide la familia review', () => {
   })
 
   test('Jev seguro cambia el tipo', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('build-large', 0.93) }))
-    expect(d).toMatchObject({ tocar: true, tipo: 'build-large', escalon: { modelo: 'opus', esfuerzo: 'medium' } })
-    expect(d.motivos).toEqual(['regla review', 'jev → build-large (0.93)'])
+    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('fix', 0.93) }))
+    expect(d).toMatchObject({ tocar: true, tipo: 'fix', escalon: { modelo: 'sonnet', esfuerzo: 'high' } })
+    expect(d.motivos).toEqual(['regla review', 'jev → fix (0.93)'])
   })
 
   test('Jev con duda: queda la regla', async () => {
@@ -195,8 +195,8 @@ describe('Jev decide la familia review', () => {
   })
 
   test('la política se aplica sobre el tipo que decidió Jev', async () => {
-    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('build-small', 0.95), politica: FUEGO }))
-    expect(d).toMatchObject({ tipo: 'build-small', escalon: { modelo: 'opus', esfuerzo: 'high' } })
+    const d = await decidir(entrada(), ctx({ decideReviews: true, clasificar: jevDice('fix', 0.95), politica: FUEGO }))
+    expect(d).toMatchObject({ tipo: 'fix', escalon: { modelo: 'opus', esfuerzo: 'high' } })
   })
 })
 
@@ -382,6 +382,9 @@ describe('revisarConClasificador con local', () => {
   test('local decide la review igual que jev', () => {
     expect(revisarConClasificador('review', { tipo: 'review-final', confianza: 0.95, ms: 10, fuente: 'local' })).toEqual({ tipo: 'review-final', motivo: 'local → review-final (0.95)' })
     expect(revisarConClasificador('review', { tipo: 'explore', confianza: 0.95, ms: 10, fuente: 'local' })).toEqual({ tipo: 'review', motivo: 'local → explore (0.95): queda la regla' })
+    // Una review nombra lo que se construyó ("Review Task 8: shell and materials"): eso no la vuelve un build.
+    for (const tipo of ['build-large', 'build-small'] as const)
+      expect(revisarConClasificador('review', { tipo, confianza: 0.82, ms: 10, fuente: 'jev' })).toEqual({ tipo: 'review', motivo: `jev → ${tipo} (0.82): queda la regla` })
     expect(revisarConClasificador('review', { tipo: 'fix', confianza: 0.55, ms: 10, fuente: 'local', detalle: 'sin umbral' })).toEqual({ tipo: 'review', motivo: 'local dudó (0.55): queda la regla' })
   })
 })

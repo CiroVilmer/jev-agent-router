@@ -4,9 +4,13 @@ export const TIPOS: readonly Tipo[] = [
   'review-final', 'review', 're-review', 'build-large', 'build-small', 'fix', 'explore', 'research', 'write',
 ]
 
-/** Los tipos que el router asigna al final: `review` se parte en review-large y review-small. */
+/**
+ * Los tipos que el router asigna al final: `review` se parte en review-large y review-small, y
+ * `extract` sale solo de las reglas. No está en TIPOS porque esas son las etiquetas que se le ofrecen
+ * al clasificador, y su confianza está calibrada con nueve.
+ */
 export const TIPOS_FINALES: readonly Tipo[] = [
-  'review-final', 'review-large', 'review-small', 're-review', 'build-large', 'build-small', 'fix', 'explore', 'research', 'write',
+  'review-final', 'review-large', 'review-small', 're-review', 'build-large', 'build-small', 'fix', 'explore', 'research', 'extract', 'write',
 ]
 
 export const ESCALERA: readonly Escalon[] = [
@@ -36,6 +40,8 @@ export const BASE: Record<Tipo, number> = {
   // Haiku 5.5: en low saltea búsquedas y checks; medium para explorar, high para redactar.
   explore: 1,
   research: 5,
+  // Un dato mal leído pasa como cierto a todo lo que sigue.
+  extract: 5,
   write: 2,
 }
 
@@ -75,6 +81,7 @@ export const OPCION_DE_TIPO: Record<Tipo, string> = {
   fix: 'modeloFix',
   explore: 'modeloExplore',
   research: 'modeloResearch',
+  extract: 'modeloExtract',
   write: 'modeloWrite',
 }
 
@@ -92,7 +99,7 @@ export function tablaDe(options: Readonly<Record<string, unknown>>): Tabla {
   const base = { ...BASE }
   const indiceDe = (v: unknown) =>
     typeof v === 'string' ? ESCALERA.findIndex(e => formatEscalon(e) === v.trim().toLowerCase()) : -1
-  for (const tipo of [...TIPOS, 'review-large', 'review-small'] as const) {
+  for (const tipo of [...TIPOS, 'review-large', 'review-small', 'extract'] as const) {
     let i = indiceDe(options[OPCION_DE_TIPO[tipo]])
     // modeloReview es legado: vale para las dos tallas si no se eligieron por separado.
     if (i === -1 && (tipo === 'review-large' || tipo === 'review-small')) i = indiceDe(options[OPCION_DE_TIPO.review])

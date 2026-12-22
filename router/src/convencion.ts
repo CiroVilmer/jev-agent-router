@@ -11,8 +11,8 @@ export const CONVENCION_AGENT =
   'modelo. Con `[pin]` y sin `effort`, el esfuerzo sale del tipo de tarea. ' +
   'Empezá `description` con el verbo del tipo de tarea: Implement (construir o editar), Review ' +
   '(verificar o revisar sin editar), Re-review (revisar de nuevo tras un arreglo), Fix (arreglar ' +
-  'hallazgos), Explore (leer o mapear código), Research (investigar afuera), Write (redactar ' +
-  'notas o docs). Si es parte de un plan, nombrá la unidad como `Task N` y repetí el mismo número ' +
+  'hallazgos), Explore (leer o mapear código), Research (investigar afuera), Extract (leer o ' +
+  'transcribir documentos, páginas, capturas o planillas), Write (redactar notas o docs). Si es parte de un plan, nombrá la unidad como `Task N` y repetí el mismo número ' +
   'en su build, review y fix. Ejemplos: "Implement Task 3: kubernetes", "Review Task 3: ' +
   'kubernetes".'
 
@@ -27,6 +27,6 @@ export function avisoConvencion(s: Subagente): string | null {
   const d = s.descripcion.length > 60 ? `${s.descripcion.slice(0, 59)}…` : s.descripcion
   return (
     `router: no reconocí el tipo de "${d}" y lo clasifiqué como ${s.tipo}. Empezá la description ` +
-    'con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Write) y usá `Task N`.'
+    'con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Extract, Write) y usá `Task N`.'
   )
 }

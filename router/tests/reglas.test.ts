@@ -90,6 +90,38 @@ const CASOS: readonly [string, string, string | null][] = [
   ['Write the ADR and 30-Knowledge', 'general-purpose', 'write'],
   ['v2: kubernetes', 'general-purpose', null],
   ['Re-verify Task 3', 'general-purpose', null],
+  // El verbo del principio manda: que la frase nombre una review no la vuelve una review.
+  ['Implement Task 7: export and review queue', 'general-purpose', 'build'],
+  ['Implement owner decisions after Codex review', 'general-purpose', 'build'],
+  ['Explore Task 5: s5 rq2 reviews', 'general-purpose', 'explore'],
+  ['Research evidence on LLM paper reviewers', 'general-purpose', 'research'],
+  ['Write round-1 review synthesis', 'general-purpose', 'write'],
+  ['Fix re-review findings of Task 2', 'general-purpose', 'fix'],
+  ['Task 3 review (spec + quality)', 'general-purpose', 'review'],
+  ['T10 re-review', 'general-purpose', 're-review'],
+  // Rama completa, también sin guion, y el agente de review final en inglés.
+  ['Review whole branch: space folders', 'general-purpose', 'review-final'],
+  ['Review the payments work', 'final-reviewer-opus-xhigh', 'review-final'],
+  // Leer documentos no es redactar ni escribir código.
+  ['Write Task 4: DOC-08 visual reading A', 'general-purpose', 'extract'],
+  ['Write Task 4: DOC-06 reading pages 1-15', 'general-purpose', 'extract'],
+  ['Write Task 2: read DOC-23 pp45-47', 'general-purpose', 'extract'],
+  ['Write clean transcript of the kickoff', 'general-purpose', 'extract'],
+  ['Extract Task 4: DOC-08 diagrams', 'general-purpose', 'extract'],
+  ['Extract review tables from the audit PDF', 'general-purpose', 'extract'],
+  ['Transcribe the whiteboard photos', 'general-purpose', 'extract'],
+  ['Transcribir las capturas del tablero', 'general-purpose', 'extract'],
+  ['Read the vendor PDF', 'general-purpose', 'extract'],
+  ['Leer páginas 3 a 9 del contrato', 'general-purpose', 'extract'],
+  ['Extraer las tablas del informe', 'general-purpose', 'extract'],
+  ['Extract the date helper into utils', 'general-purpose', null],
+  ['Extract table component', 'general-purpose', null],
+  ['Read the auth module', 'general-purpose', null],
+  ['Extraer lecciones a 30-Knowledge', 'general-purpose', null],
+  ['Write root README in Spanish and English', 'general-purpose', 'write'],
+  ['Implement Task 1: read a feed', 'general-purpose', 'build'],
+  ['Implement Task 9: extractor evaluation', 'general-purpose', 'build'],
+  ['Review Task 3: PDF extraction', 'general-purpose', 'review'],
 ]
 
 describe('reglas', () => {

@@ -308,6 +308,24 @@
       ],
       "default": "por defecto"
     },
+    "modeloExtract": {
+      "type": "string",
+      "title": "Modelo: extract",
+      "description": "Modelo·esfuerzo base para leer o transcribir documentos, páginas, capturas o planillas (extract). \"por defecto\" usa el del router (sonnet·high). Con el modo hot, la política sube desde acá",
+      "options": [
+        "por defecto",
+        "haiku·low",
+        "haiku·medium",
+        "haiku·high",
+        "sonnet·low",
+        "sonnet·medium",
+        "sonnet·high",
+        "opus·medium",
+        "opus·high",
+        "opus·xhigh"
+      ],
+      "default": "por defecto"
+    },
     "modeloWrite": {
       "type": "string",
       "title": "Modelo: write",

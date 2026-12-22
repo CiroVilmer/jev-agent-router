@@ -1249,7 +1249,7 @@ describe('avisos en el resultado de Agent', () => {
     agentComoCore(on, id => $.agent.spawn({ ...SIN_REGLA, tool_use_id: id }))
     const r = await $.tool.call({ ...CALL, description: 'v2: kubernetes', prompt: 'Servicio: kubernetes.' })
     expect(r.context).toEqual([
-      'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como build-small. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Write) y usá `Task N`.',
+      'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como build-small. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Extract, Write) y usá `Task N`.',
     ])
   })
 
@@ -1270,7 +1270,7 @@ describe('avisos en el resultado de Agent', () => {
     const r = await $.tool.call({ ...CALL, ...SIN_REGLA })
     expect(r.context).toEqual([
       '(router: corre en sonnet·high — ninguna regla · respaldo → build-small)',
-      'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como build-small. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Write) y usá `Task N`.',
+      'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como build-small. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Extract, Write) y usá `Task N`.',
     ])
   })
 })

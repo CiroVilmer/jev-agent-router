@@ -79,7 +79,7 @@ describe('tabla de /config', () => {
 
   test('las opciones son "por defecto" más los escalones de la escalera, una por tipo', () => {
     expect(OPCIONES_MODELO).toEqual(['por defecto', ...ESCALERA.map(formatEscalon)])
-    expect(Object.keys(OPCION_DE_TIPO).sort()).toEqual([...TIPOS, 'review-large', 'review-small'].sort())
+    expect(Object.keys(OPCION_DE_TIPO).sort()).toEqual([...TIPOS, 'review-large', 'review-small', 'extract'].sort())
     expect(OPCION_DE_TIPO['review-large']).toBe('modeloReviewLarge')
     expect(OPCION_DE_TIPO['review-small']).toBe('modeloReviewSmall')
     expect(OPCION_DE_TIPO['review-final']).toBe('modeloReviewFinal')
@@ -90,8 +90,14 @@ describe('tabla de /config', () => {
 describe('review-large y review-small', () => {
   const de = (t: ReturnType<typeof tablaDe>, tipo: 'review-large' | 'review-small') => formatEscalon(ESCALERA[t.base[tipo]]!)
 
-  test('TIPOS_FINALES tiene 10 tipos y no incluye review', () => {
-    expect(TIPOS_FINALES).toHaveLength(10)
+  test('extract corre en sonnet·high y se elige en /config, pero no es una etiqueta del clasificador', () => {
+    expect(formatEscalon(ESCALERA[tablaDe({}).base.extract]!)).toBe('sonnet·high')
+    expect(formatEscalon(ESCALERA[tablaDe({ modeloExtract: 'opus·medium' }).base.extract]!)).toBe('opus·medium')
+    expect(TIPOS).not.toContain('extract')
+  })
+
+  test('TIPOS_FINALES tiene 11 tipos y no incluye review', () => {
+    expect(TIPOS_FINALES).toHaveLength(11)
     expect(TIPOS_FINALES).not.toContain('review')
     expect(TIPOS_FINALES).toContain('review-large')
     expect(TIPOS_FINALES).toContain('review-small')

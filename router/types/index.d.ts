@@ -9,6 +9,7 @@ export type Tipo =
   | 'fix'
   | 'explore'
   | 'research'
+  | 'extract'
   | 'write'
 
 export type Modelo = 'haiku' | 'sonnet' | 'opus'

@@ -35,14 +35,17 @@ export function motivoError(error: unknown): string {
 /** Cómo empieza el motivo del esfuerzo de un `[pin]`; si traía uno propio, register.tsx lo reemplaza. */
 export const ESFUERZO_DE = 'esfuerzo de '
 
+const NO_ES_REVIEW: readonly Tipo[] = ['explore', 'write', 'build-large', 'build-small']
+
 const REVIEWS: readonly Tipo[] = ['review-final', 'review', 're-review']
 
 /** Lo que pasó al consultar al clasificador principal (jev o local) por una review: el tipo final y, si corresponde, el motivo. */
 export function revisarConClasificador(regla: Tipo, cl: Clasificacion): { tipo: Tipo; motivo: string | null } {
   const conf = cl.confianza === undefined ? '' : ` (${cl.confianza.toFixed(2)})`
   if (cl.fuente === 'jev' || cl.fuente === 'local') {
-    // Una review no baja a Haiku por el clasificador: explore y write dejan la regla.
-    if (cl.detalle === undefined && (cl.tipo === 'explore' || cl.tipo === 'write'))
+    // Una review no baja a Haiku por el clasificador: explore y write dejan la regla. Tampoco pasa a
+    // build: la description de una review nombra lo que se construyó.
+    if (cl.detalle === undefined && NO_ES_REVIEW.includes(cl.tipo))
       return { tipo: regla, motivo: `${cl.fuente} → ${cl.tipo}${conf}: queda la regla` }
     if (cl.detalle === undefined) return { tipo: cl.tipo, motivo: `${cl.fuente} → ${cl.tipo}${conf}` }
     return { tipo: regla, motivo: `${cl.fuente} dudó${conf}: queda la regla` }

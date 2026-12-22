@@ -10,7 +10,7 @@ const SUB: Subagente = {
 
 describe('convencion', () => {
   test('el texto de la tool nombra los verbos, Task N y [pin]', () => {
-    for (const v of ['Implement', 'Review', 'Re-review', 'Fix', 'Explore', 'Research', 'Write', 'Task N', '[pin]'])
+    for (const v of ['Implement', 'Review', 'Re-review', 'Fix', 'Explore', 'Research', 'Extract', 'Write', 'Task N', '[pin]'])
       expect(CONVENCION_AGENT.includes(v)).toBe(true)
   })
 
@@ -26,7 +26,7 @@ describe('convencion', () => {
 
   test('el aviso dice cómo lo clasificó y cómo nombrarlo', () => {
     expect(avisoConvencion(SUB)).toBe(
-      'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como review. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Write) y usá `Task N`.',
+      'router: no reconocí el tipo de "v2: kubernetes" y lo clasifiqué como review. Empezá la description con el verbo del tipo (Implement, Review, Re-review, Fix, Explore, Research, Extract, Write) y usá `Task N`.',
     )
   })
 
