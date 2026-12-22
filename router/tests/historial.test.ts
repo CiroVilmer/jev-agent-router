@@ -261,6 +261,14 @@ test('unirRegistros no repite un subagente que ya está, aunque la sesión haya 
   expect(unirRegistros([guardado], [reg({ sesion: 's2', agentId: 'ag-1' }), reg({ sesion: 's2', agentId: 'ag-2' })]).map(r => r.agentId)).toEqual(['ag-1', 'ag-2'])
 })
 
+test('unirRegistros se queda con el fin más nuevo de un subagente retomado', () => {
+  const viejo = reg({ agentId: 'ag-1', fin: 5 })
+  const nuevo = reg({ agentId: 'ag-1', fin: 9, retomas: 1 })
+  const otro = reg({ agentId: 'ag-2', inicio: 1 })
+  expect(unirRegistros([viejo, otro], [nuevo])).toEqual([nuevo, otro])
+  expect(unirRegistros([nuevo, otro], [viejo])).toEqual([nuevo, otro])
+})
+
 describe('clavesAPodar', () => {
   const ahora = 100 * DIA
   const sesion = (clave: string, ...fines: number[]) => ({ clave, registros: fines.map(fin => reg({ fin })) })

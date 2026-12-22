@@ -38,6 +38,17 @@ describe('huboArreglo', () => {
     expect(huboArreglo(r, [r, reg({ tipo: 'fix', inicio: 16 * MIN })])).toBe(true)
   })
 
+  test('una review cortada no revisó; un arreglo cortado igual hizo falta', () => {
+    expect(huboArreglo(reg({}), [reg({}), review({ cortado: true })])).toBe(null)
+    expect(huboArreglo(review(), [review(), reg({ tipo: 'fix', inicio: 16 * MIN, cortado: true })])).toBe(true)
+  })
+
+  test('una review sin talla (con el router apagado) también cuenta', () => {
+    const r = review({ tipo: 'review' })
+    expect(huboArreglo(r, [r, reg({ tipo: 'fix', inicio: 16 * MIN })])).toBe(true)
+    expect(huboArreglo(reg({}), [reg({}), r])).toBe(false)
+  })
+
   test('un build que se volvió a lanzar igual falló, aunque nadie lo haya revisado', () => {
     const primero = reg({ descripcion: 'Implement Task 1: x' })
     const otra = reg({ descripcion: 'Implement Task 1: x [pin]', tipo: 'build-large', inicio: 12 * MIN, fin: 14 * MIN })
@@ -110,6 +121,14 @@ describe('comparar', () => {
       'B · sonnet 5.6·high · 1 caso · 1k de salida · 5 min',
       'Se reparten al azar, así que se pueden comparar. Con menos de 30 casos por lado, una diferencia puede ser suerte.',
     ].join('\n'))
+  })
+
+  test('una prueba nueva no hereda los casos de la anterior, aunque compartan un lado', () => {
+    const texto = comparar([
+      reg({ motivos: ['prueba A: sonnet·medium'], inicio: 1 * MIN }),
+      reg({ tarea: 'Tarea 2', motivos: ['prueba A: sonnet·medium'], inicio: 12 * MIN, fin: 13 * MIN }),
+    ], 30 * MIN, 30, { 'build-small': { a: { modelo: 'sonnet', esfuerzo: 'medium' }, b: { modelo: 'opus', esfuerzo: 'medium' }, desde: 11 * MIN } })
+    expect(texto).toContain('A · sonnet 5.6·high · 1 caso ·')
   })
 
   test('sin datos lo dice', () => {

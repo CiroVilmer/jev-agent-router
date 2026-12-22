@@ -10,12 +10,12 @@ const REVISIONES: readonly (Tipo | null)[] = ['review', 'review-large', 'review-
 
 /**
  * Si el que sigue está arreglando lo que encontró una review: la de su misma tarea terminó después
- * de su último fin. Sin review de por medio (el aviso de un comando, un pedido más), no es un arreglo.
+ * de su último fin, y no quedó cortada. Sin review de por medio (el aviso de un comando, un pedido más), no es un arreglo.
  */
 export function esRondaDeArreglo(subs: readonly Subagente[], s: Subagente): boolean {
   if (s.tarea === null || s.fin === null || REVISIONES.includes(s.tipo)) return false
   const desde = s.fin
-  return subs.some(x => x.agentId !== s.agentId && x.tarea === s.tarea && REVISIONES.includes(x.tipo) && x.fin !== null && x.fin >= desde)
+  return subs.some(x => x.agentId !== s.agentId && x.tarea === s.tarea && REVISIONES.includes(x.tipo) && !x.cortado && x.fin !== null && x.fin >= desde)
 }
 
 /** El subagente reabierto: la misma decisión, en curso otra vez, con la retoma (y el arreglo) anotados. */

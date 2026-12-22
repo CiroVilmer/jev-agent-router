@@ -2,7 +2,7 @@ import type { Tipo } from '../types'
 import { ultimosDias, type Registro } from './historial'
 import { fechaLocal } from './historialMarkdown'
 import { sinPin } from './overrides'
-import { brazoDeMotivos, type Pruebas, type Prueba } from './pruebas'
+import { brazoDeRegistro, type Pruebas, type Prueba } from './pruebas'
 import { mediana } from './registro'
 import { TIPOS_FINALES } from './taxonomia'
 
@@ -14,7 +14,7 @@ export const DIAS_COMPARAR = 30
 /** Un arreglo cuenta si llegó dentro de este plazo: horas después, otro plan puede volver a usar "Task 1". */
 const PLAZO_ARREGLO_MS = 6 * 3_600_000
 
-const esReview = (t: Tipo | null) => t === 'review-large' || t === 'review-small' || t === 'review-final' || t === 're-review'
+const esReview = (t: Tipo | null) => t === 'review' || t === 'review-large' || t === 'review-small' || t === 'review-final' || t === 're-review'
 
 /** Sirve para comparar: se sabe qué corrió y llegó a responder. */
 const midio = (r: Registro) => r.tipo !== null && r.modeloReal !== undefined && !r.cortado
@@ -37,7 +37,8 @@ export function huboArreglo(r: Registro, todos: readonly Registro[]): boolean | 
     const pedido = (x: Registro) => sinPin(x.descripcion ?? '')
     const relanzado = (x: Registro) => x !== r && (x.tipo === 'build-large' || x.tipo === 'build-small') && pedido(x) !== '' && pedido(x) === pedido(r) && enPlazo(x.inicio)
     if (dela.some(relanzado)) return true
-    if (!dela.some(x => esReview(x.tipo) && enPlazo(finOriginal(x)))) return null
+    // Una review cortada no revisó. Un arreglo o un relanzamiento cortado sí cuenta: hacía falta.
+    if (!dela.some(x => esReview(x.tipo) && !x.cortado && enPlazo(finOriginal(x)))) return null
   }
   return dela.some(x => (x.tipo === 'fix' && enPlazo(x.inicio)) || (x.arreglos ?? []).some(enPlazo))
 }
@@ -105,7 +106,7 @@ export function comparar(registros: readonly Registro[], ahora: number, dias: nu
     ...filasDe(enRango, registros).map(f => lineaFila(f.tipo, f)),
   ]
   for (const [tipo, p] of Object.entries(pruebas) as [Tipo, Prueba][]) {
-    const lado = (l: 'A' | 'B') => filasDe(enRango.filter(r => r.tipo === tipo && brazoDeMotivos(r.motivos ?? [], p) === l), registros).map(f => lineaFila(l, f))
+    const lado = (l: 'A' | 'B') => filasDe(enRango.filter(r => r.tipo === tipo && brazoDeRegistro(r, p) === l), registros).map(f => lineaFila(l, f))
     const filas = [...lado('A'), ...lado('B')]
     lineas.push('', `Prueba de ${tipo}`, ...(filas.length ? [...filas, 'Se reparten al azar, así que se pueden comparar. Con menos de 30 casos por lado, una diferencia puede ser suerte.'] : ['Todavía sin casos.']))
   }

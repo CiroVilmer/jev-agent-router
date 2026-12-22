@@ -10,6 +10,18 @@ export function tareaDe(descripcion: string): string | null {
   return p[2]!.toLowerCase().slice(0, 60)
 }
 
+/** Cuántos subagentes quedan en memoria. */
+export const MAX_SUBAGENTES = 200
+
+/**
+ * La lista con `max` como mucho: salen los terminados, del más viejo al más nuevo. Uno que sigue
+ * corriendo no sale nunca: perdería su esfuerzo y no llegaría al historial.
+ */
+export function recortar(lista: readonly Subagente[], max = MAX_SUBAGENTES): Subagente[] {
+  let sobran = lista.length - max
+  return lista.filter(s => s.fin === null || sobran-- <= 0)
+}
+
 /** La talla del último build de la tarea (build-large o build-small), o null si no hay tarea o build. */
 export function tallaBuildDe(subs: readonly Subagente[], tarea: string | null): 'build-large' | 'build-small' | null {
   if (!tarea) return null

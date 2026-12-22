@@ -38,9 +38,9 @@ import {
 import { historialMarkdown } from '../src/historialMarkdown'
 import { aplicarComando, describirComando, LINEA_ROUTER, OVERRIDES_INICIAL, parsearComando } from '../src/overrides'
 import { lecturaDe, politicaSegunHot, umbralesDe } from '../src/politica'
-import { describirPruebas, pruebasDe, type Prueba, type Pruebas } from '../src/pruebas'
+import { describirPruebas, mismaPrueba, pruebasDe, type Prueba, type Pruebas } from '../src/pruebas'
 import { textoResumen } from '../src/resumen'
-import { tallaBuildDe, tareaDe } from '../src/registro'
+import { recortar, tallaBuildDe, tareaDe } from '../src/registro'
 import { clasificarPorReglas } from '../src/reglas'
 import { retomar, subDeRegistro } from '../src/retomados'
 import { ESFUERZOS, formatEscalon, tablaDe } from '../src/taxonomia'
@@ -324,7 +324,7 @@ export async function reabrir($: EngineInterface, agentId: string, guardados: re
       const todos = [...lista, ...guardados]
       if (s) return lista.map(x => (x === s ? retomar(s, todos, ahora) : x))
       const guardado = guardados.find(x => x.agentId === agentId)
-      return guardado ? [...lista, retomar(guardado, todos, ahora)].slice(-200) : lista
+      return guardado ? recortar([...lista, retomar(guardado, todos, ahora)]) : lista
     })
     await refrescarLinea($)
   } catch {
@@ -349,9 +349,13 @@ export async function verPin($: EngineInterface, sub: Subagente): Promise<Subage
   return visto
 }
 
-/** Anota el esfuerzo que sale en el pedido. Registrar es secundario: si falla, el paso sigue igual. */
-export async function anotarEsfuerzo($: EngineInterface, agentId: string, esfuerzoReal: NonNullable<Subagente['esfuerzoReal']>): Promise<void> {
-  await update($, subagentesAtom, lista => lista.map(s => (s.agentId === agentId ? { ...s, esfuerzoReal } : s))).catch(() => {})
+/**
+ * Anota el esfuerzo que sale en el pedido, o borra el anterior si este no lleva (cayó a un modelo sin
+ * esfuerzo). Registrar es secundario: si falla, el paso sigue igual.
+ */
+export async function anotarEsfuerzo($: EngineInterface, agentId: string, esfuerzoReal: Subagente['esfuerzoReal']): Promise<void> {
+  const con = ({ esfuerzoReal: _antes, ...s }: Subagente): Subagente => (esfuerzoReal === undefined ? s : { ...s, esfuerzoReal })
+  await update($, subagentesAtom, lista => lista.map(s => (s.agentId === agentId ? con(s) : s))).catch(() => {})
 }
 
 /** Lee el historial de todas las sesiones (y la clave vieja, si sigue). Una clave que falla queda con `registros: null`. */
@@ -601,8 +605,11 @@ export async function leerPruebas($: EngineInterface): Promise<Pruebas> {
 /** Arranca (`prueba`) o apaga (null) la de un tipo, o todas si `tipo` es null, y dice cuáles quedan. */
 export async function cambiarPrueba($: EngineInterface, tipo: Tipo | null, prueba: Prueba | null): Promise<string> {
   const { ...quedan }: Pruebas = tipo === null ? {} : pruebasDe(await $.store.get(CLAVE_PRUEBAS))
-  if (tipo !== null) delete quedan[tipo]
-  if (tipo !== null && prueba) quedan[tipo] = prueba
+  if (tipo !== null) {
+    const antes = quedan[tipo]
+    delete quedan[tipo]
+    if (prueba) quedan[tipo] = antes && mismaPrueba(antes, prueba) ? antes : { ...prueba, desde: await $.clock.now() }
+  }
   await $.store.set(CLAVE_PRUEBAS, quedan)
   return describirPruebas(quedan)
 }
@@ -711,7 +718,7 @@ ${CONVENCION_AGENT}` }
         toolUseId: e.tool_use_id,
       }
       try {
-        await update($, subagentesAtom, lista => [...lista, sub].slice(-200))
+        await update($, subagentesAtom, lista => recortar([...lista, sub]))
         await refrescarLinea($)
       } catch {
         // Registrar es secundario: el subagente ya salió.
@@ -753,13 +760,14 @@ ${CONVENCION_AGENT}` }
   on('turn.step', async function* ($, e, next) {
     if (e.agentId === undefined) return yield* next(e)
     let sub = (await read($, subagentesAtom)).find(s => s.agentId === e.agentId)
-    if (sub?.pin === 'por-ver') sub = await verPin($, sub)
+    // Si no se puede resolver, el paso sale como vino.
+    if (sub?.pin === 'por-ver') sub = await verPin($, sub).catch(() => undefined)
     const escalon = sub?.escalon
     // Solo si el paso corre en el modelo elegido (alias o id resuelto): tras un fallback de
     // modelo no se fuerza un esfuerzo pensado para otro.
     const aplica = escalon?.esfuerzo !== undefined && e.model.toLowerCase().includes(escalon.modelo)
     const effort = aplica ? escalon!.esfuerzo : e.effort
-    if (sub && effort !== undefined && sub.esfuerzoReal !== effort) await anotarEsfuerzo($, sub.agentId, effort)
+    if (sub && sub.esfuerzoReal !== effort) await anotarEsfuerzo($, sub.agentId, effort)
     return yield* next(aplica ? { ...e, effort } : e)
   })
 

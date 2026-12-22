@@ -66,6 +66,8 @@ describe('/router ab', () => {
   test('lo guardado se valida al leerlo', () => {
     expect(pruebasDe(PRUEBAS)).toEqual(PRUEBAS)
     expect(pruebasDe({ 'build-small': { a: { modelo: 'gpt' }, b: HIGH }, nada: { a: MEDIUM, b: HIGH } })).toEqual({})
+    expect(pruebasDe({ fix: { a: MEDIUM, b: HIGH, desde: 5 } })).toEqual({ fix: { a: MEDIUM, b: HIGH, desde: 5 } })
+    expect(pruebasDe({ fix: { a: MEDIUM, b: HIGH, desde: 'x' } })).toEqual({ fix: { a: MEDIUM, b: HIGH } })
     expect(pruebasDe(undefined)).toEqual({})
   })
 
@@ -75,7 +77,7 @@ describe('/router ab', () => {
   })
 
   test('en vivo: queda guardada para todas las sesiones, se aplica y se apaga', async ($, on) => {
-    mock.clock(on, { now: 1000 })
+    const reloj = mock.clock(on, { now: 1000 })
     const store = new Map<string, unknown>()
     on('store.get', async (_$, e) => ({ value: store.get(e.key) }))
     on('store.set', async (_$, e) => { store.set(e.key, e.value); return { value: undefined } })
@@ -88,7 +90,14 @@ describe('/router ab', () => {
       provider: { plugin: 'engine', tier: 'core' }, parentModel: 'claude-opus-5-6', background: true, fork: false,
     })
     expect((await $.command.run({ command: 'router', args: 'ab explore sonnet·medium sonnet·high' })).text).toMatch(/en prueba explore/)
-    expect(store.get('pruebas')).toEqual({ explore: { a: MEDIUM, b: HIGH } })
+    expect(store.get('pruebas')).toEqual({ explore: { a: MEDIUM, b: HIGH, desde: 1000 } })
+    // Repetir la misma no la reinicia; cambiar un lado, sí.
+    await reloj.advance(500)
+    await $.command.run({ command: 'router', args: 'ab explore sonnet·medium sonnet·high' })
+    expect(store.get('pruebas')).toEqual({ explore: { a: MEDIUM, b: HIGH, desde: 1000 } })
+    await $.command.run({ command: 'router', args: 'ab explore sonnet·medium opus·medium' })
+    expect(store.get('pruebas')).toMatchObject({ explore: { desde: 1500 } })
+    await $.command.run({ command: 'router', args: 'ab explore sonnet·medium sonnet·high' })
     await lanzar()
     expect((await $.command.run({ command: 'router', args: 'ab off' })).text).toMatch(/ninguna prueba en curso/)
     await lanzar()

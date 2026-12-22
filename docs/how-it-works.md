@@ -243,7 +243,7 @@ all. `[pin]` subagents get their own rows.
 
 `/router ab <type> <A> <B>` runs an A/B test with your normal work: each task of that type gets one of
 the two steps, always the same one for the same task, and the usage policy doesn't raise either. It is
-saved for all sessions until `/router ab off`. `[pin]` and `/router set` stay out of it. `compare` shows
+saved for all sessions until `/router ab off`; changing a side starts a new test, with its own cases. `[pin]` and `/router set` stay out of it. `compare` shows
 its two sides apart, because the rest of the history wasn't drawn at random.
 
 The main table describes your work, it doesn't compare like with like: each step got different tasks.

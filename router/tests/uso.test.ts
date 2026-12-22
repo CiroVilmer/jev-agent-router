@@ -57,6 +57,30 @@ describe('el registro', () => {
   })
 })
 
+test('en vivo, un paso sin esfuerzo borra el del paso anterior', async ($, on) => {
+  const reloj = mock.clock(on, { now: 1000 })
+  const store = new Map<string, unknown>()
+  on('store.get', async (_$, e) => ({ value: store.get(e.key) }))
+  on('store.set', async (_$, e) => { store.set(e.key, e.value); return { value: undefined } })
+  on('store.keys', async () => ({ value: [...store.keys()] }))
+  on('session.id', async () => ({ value: 'ses-1' }))
+  on('agent.spawn', async (_$, e) => ({ model: e.model ?? 'inherit', agentId: 'ag-1' }))
+  on('turn.complete', async (_$, e) => ({ text: e.answer }))
+  on('turn.step', async function* (_$, e) { return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: null, usage: null } })
+  await $.agent.spawn({
+    tool_use_id: 'tu-1', prompt: 'x', description: 'Fix Task 1', subagentType: 'general-purpose',
+    provider: { plugin: 'engine', tier: 'core' }, parentModel: 'claude-opus-5-6', background: true, fork: false,
+  })
+  // El segundo paso cae a otro modelo, que no lleva esfuerzo.
+  for (const paso of [{ index: 0, model: 'claude-sonnet-5-6', effort: 'xhigh' as const }, { index: 1, model: 'claude-otro' }])
+    for await (const _ of $.turn.step({ turnId: 't-1', messageCount: 3, agentId: 'ag-1', ...paso })) { /* consumir */ }
+  await $.turn.complete({ answer: 'listo', durationMs: 1, isAborted: false, turnId: 't-1', reason: 'answer', agentId: 'ag-1', usage: { ...USO, model: 'claude-otro' } })
+  const registros = () => (store.get('historial:ses-1') ?? []) as Registro[]
+  for (let i = 0; i < 30 && !registros().length; i++) await reloj.settle()
+  expect(registros()[0]?.modeloReal).toBe('claude-otro')
+  expect(registros()[0]).not.toHaveProperty('esfuerzoReal')
+})
+
 test('en vivo, el registro lleva el modelo que respondió y el esfuerzo que se mandó', async ($, on) => {
   const reloj = mock.clock(on, { now: 1000 })
   const store = new Map<string, unknown>()

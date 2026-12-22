@@ -151,12 +151,18 @@ const claveRegistro = (r: { sesion: string | null; inicio: number; pedido: strin
 
 /**
  * `a` y después los de `b` que no estén en `a`: el mismo `agentId` (la sesión puede cambiar de id con
- * un `/clear`) o, en los viejos, la misma sesión, inicio, pedido y descripción.
+ * un `/clear`) o, en los viejos, la misma sesión, inicio, pedido y descripción. De un retomado queda el
+ * que terminó último: el otro es de antes de seguir.
  */
 export function unirRegistros(a: readonly Registro[], b: readonly Registro[]): Registro[] {
   const vistos = new Set(a.map(claveRegistro))
   const agentes = new Set(a.flatMap(r => r.agentId ?? []))
-  return [...a, ...b.filter(r => !vistos.has(claveRegistro(r)) && !(r.agentId !== undefined && agentes.has(r.agentId)))]
+  const deB = new Map(b.flatMap(r => (r.agentId === undefined ? [] : [[r.agentId, r] as const])))
+  const masNuevo = (r: Registro) => {
+    const otro = r.agentId === undefined ? undefined : deB.get(r.agentId)
+    return otro && otro.fin > r.fin ? otro : r
+  }
+  return [...a.map(masNuevo), ...b.filter(r => !vistos.has(claveRegistro(r)) && !(r.agentId !== undefined && agentes.has(r.agentId)))]
 }
 
 /** Una decisión del router como la muestran la pestaña Historial y el export. */

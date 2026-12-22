@@ -1,11 +1,22 @@
 import { describe, expect, test } from 'claude-code/testing'
 import type { Subagente } from '../types'
-import { agruparPorTarea, mediana, metricasDe, tallaBuildDe, tareaDe } from '../src/registro'
+import { agruparPorTarea, mediana, metricasDe, recortar, tallaBuildDe, tareaDe } from '../src/registro'
 
 const MIN = 60_000
 const sub = (c: Partial<Subagente>): Subagente => ({
   agentId: 'a', descripcion: '', tarea: null, tipo: null, pedido: 'sonnet', elegido: 'sonnet',
   escalon: null, motivos: [], reasignado: false, inicio: 0, fin: null, ...c,
+})
+
+describe('recortar', () => {
+  const ids = (l: readonly Subagente[]) => l.map(s => s.agentId)
+
+  test('saca primero los terminados más viejos, nunca uno que sigue corriendo', () => {
+    const lista = [sub({ agentId: 'corre' }), sub({ agentId: 'viejo', fin: 1 }), sub({ agentId: 'nuevo', fin: 2 }), sub({ agentId: 'recien' })]
+    expect(ids(recortar(lista, 3))).toEqual(['corre', 'nuevo', 'recien'])
+    expect(ids(recortar(lista, 1))).toEqual(['corre', 'recien'])
+    expect(recortar(lista, 4)).toEqual(lista)
+  })
 })
 
 describe('tareaDe', () => {

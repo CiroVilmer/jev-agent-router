@@ -7,6 +7,8 @@ import { tareaDe } from '../../router/src/registro.ts'
 export const TALLAS = ['build-large', 'build-small']
 export const TALLAS_REVIEW = ['review-large', 'review-small']
 export const REVIEWS = ['review-final', 'review', 're-review']
+// Como NO_ES_REVIEW en router/src/decidir.ts: si cambia allá, cambialo acá.
+export const NO_ES_REVIEW = ['explore', 'write', 'build-large', 'build-small']
 export const respaldoTalla = c => (c.resumen.chars > 5000 || (c.resumen.chars > 3000 && c.resumen.archivos >= 10) ? 'build-large' : 'build-small')
 export const respaldoAnterior = c => (c.resumen.chars > 5000 || c.resumen.archivos > 6 ? 'build-large' : 'build-small')
 
@@ -85,7 +87,7 @@ export function politicaTipos(c, regla, { tipos, talla }, umbral, decideReviews)
   if (regla && REVIEWS.includes(regla.tipo) && !regla.regla.startsWith('subagentType')) {
     if (!decideReviews) return regla.tipo
     const j = tipos?.get(c.id)
-    return j?.tipo && j.confianza >= umbral && j.tipo !== 'explore' && j.tipo !== 'write' ? j.tipo : regla.tipo
+    return j?.tipo && j.confianza >= umbral && !NO_ES_REVIEW.includes(j.tipo) ? j.tipo : regla.tipo
   }
   if (regla && regla.tipo === 'build') {
     const t = talla?.get(c.id)

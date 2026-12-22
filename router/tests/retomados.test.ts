@@ -33,6 +33,11 @@ describe('esRondaDeArreglo', () => {
     expect(esRondaDeArreglo([yaArreglado, review({})], yaArreglado)).toBe(false)
   })
 
+  test('una review cortada no encontró nada', () => {
+    const b = sub({})
+    expect(esRondaDeArreglo([b, review({ cortado: true })], b)).toBe(false)
+  })
+
   test('una review retomada no es un arreglo', () => {
     const r = review({})
     expect(esRondaDeArreglo([r, review({ agentId: 'otra', fin: 40 })], r)).toBe(false)

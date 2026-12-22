@@ -66,11 +66,13 @@ const SPAWN = {
 } as const
 
 /** Lanza un pin y devuelve el esfuerzo con el que salieron sus dos primeros pasos; `propio` es el que le puso la llamada o su definición. */
-async function esfuerzosDe($: any, on: On, propio: string | undefined, spawn: Record<string, unknown> = {}, listaFalla = false) {
+async function esfuerzosDe($: any, on: On, propio: string | undefined, spawn: Record<string, unknown> = {}, listaFalla = false, estadoFalla = false) {
   mock.clock(on, { now: AHORA })
   mock.store(on)
   let modelo: string | undefined
   let listas = 0
+  let trabado = false
+  on('state.set', async (_$: any, e: any, next: any) => (trabado ? { deny: 'estado caído' } : next(e)))
   on('agent.spawn', async (_$, e) => { modelo = e.model; return { model: e.model ?? 'inherit', agentId: 'ag-1' } })
   on('agent.list', async () => {
     listas++
@@ -83,6 +85,7 @@ async function esfuerzosDe($: any, on: On, propio: string | undefined, spawn: Re
     return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: null, usage: null }
   })
   await $.agent.spawn({ ...SPAWN, ...spawn })
+  trabado = estadoFalla
   for (const index of [0, 1])
     for await (const _ of $.turn.step({ turnId: 't-1', index, model: 'claude-opus-5-6', effort: propio ?? 'xhigh', messageCount: 3, agentId: 'ag-1' })) { /* consumir */ }
   return { modelo, esfuerzos, listas }
@@ -101,6 +104,10 @@ describe('un [pin] en vivo', () => {
 
   test('si no se puede saber, no lo toca', async ($, on) => {
     expect((await esfuerzosDe($, on, undefined, {}, true)).esfuerzos).toEqual(['xhigh', 'xhigh'])
+  })
+
+  test('si no se puede anotar, el paso sale igual, sin tocar', async ($, on) => {
+    expect((await esfuerzosDe($, on, undefined, {}, false, true)).esfuerzos).toEqual(['xhigh', 'xhigh'])
   })
 
   test('sin [pin] no hace falta preguntar', async ($, on) => {
