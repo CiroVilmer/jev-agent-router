@@ -260,13 +260,13 @@ describe('clavesAPodar', () => {
   const ahora = 100 * DIA
   const sesion = (clave: string, ...fines: number[]) => ({ clave, registros: fines.map(fin => reg({ fin })) })
 
-  test('borra las sesiones cuyo último fin tiene más de 14 días, nunca la actual', () => {
+  test('borra las sesiones cuyo último fin tiene más de 60 días, nunca la actual', () => {
     const sesiones = [
-      sesion('historial:vieja', ahora - 30 * DIA, ahora - 15 * DIA),
-      sesion('historial:borde', ahora - 14 * DIA), // exactamente 14 días: se borra
-      sesion('historial:reciente', ahora - 20 * DIA, ahora - 13 * DIA), // la decide el último fin
+      sesion('historial:vieja', ahora - 80 * DIA, ahora - 61 * DIA),
+      sesion('historial:borde', ahora - 60 * DIA), // exactamente 60 días: se borra
+      sesion('historial:reciente', ahora - 80 * DIA, ahora - 59 * DIA), // la decide el último fin
       sesion('historial:vacia'), // sin registros válidos: se borra
-      sesion('historial:actual', ahora - 20 * DIA),
+      sesion('historial:actual', ahora - 70 * DIA),
     ]
     expect(clavesAPodar(sesiones, ahora, 'historial:actual')).toEqual(['historial:vieja', 'historial:borde', 'historial:vacia'])
   })

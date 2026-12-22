@@ -1039,12 +1039,12 @@ describe('historial por sesión', () => {
     await ui.unmount()
   })
 
-  test('al escribir, poda las sesiones cuyo último fin tiene más de 14 días', async ($, on) => {
+  test('al escribir, poda las sesiones cuyo último fin tiene más de 60 días', async ($, on) => {
     const reloj = mock.clock(on, { now: AHORA })
     const store = storeEnMemoria(on, {
       inicial: {
-        'historial:vieja': [registroGuardado('vieja', AHORA - 20 * DIA), registroGuardado('vieja', AHORA - 15 * DIA)],
-        'historial:reciente': [registroGuardado('reciente', AHORA - 20 * DIA), registroGuardado('reciente', AHORA - 13 * DIA)],
+        'historial:vieja': [registroGuardado('vieja', AHORA - 80 * DIA), registroGuardado('vieja', AHORA - 61 * DIA)],
+        'historial:reciente': [registroGuardado('reciente', AHORA - 80 * DIA), registroGuardado('reciente', AHORA - 59 * DIA)],
         ventanas: [],
       },
     })

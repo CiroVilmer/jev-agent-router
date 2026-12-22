@@ -44,6 +44,7 @@ import { retomar, subDeRegistro } from '../src/retomados'
 import { ESFUERZOS, formatEscalon, tablaDe } from '../src/taxonomia'
 import { textoLinea } from '../src/ui/linea'
 import { DECISIONES_EN_PANEL, vistaPanel } from '../src/ui/panel'
+import { sumarTurno } from '../src/uso'
 import { observarVentana, resumenVentanas, ventanasDe } from '../src/ventanas'
 
 export const PANE = 'router'
@@ -339,6 +340,11 @@ export async function verPin($: EngineInterface, sub: Subagente): Promise<Subage
   return visto
 }
 
+/** Anota el esfuerzo que sale en el pedido. Registrar es secundario: si falla, el paso sigue igual. */
+export async function anotarEsfuerzo($: EngineInterface, agentId: string, esfuerzoReal: NonNullable<Subagente['esfuerzoReal']>): Promise<void> {
+  await update($, subagentesAtom, lista => lista.map(s => (s.agentId === agentId ? { ...s, esfuerzoReal } : s))).catch(() => {})
+}
+
 /** Lee el historial de todas las sesiones (y la clave vieja, si sigue). Una clave que falla queda con `registros: null`. */
 export async function leerHistoriales($: EngineInterface): Promise<HistorialSesion[]> {
   const claves = (await $.store.keys()).filter(esClaveHistorial)
@@ -364,7 +370,7 @@ export async function migrarHistorialViejo($: EngineInterface): Promise<void> {
 let colaPoda: Promise<void> = Promise.resolve()
 
 /**
- * Poda el historial al escribir: migra la clave vieja y borra las sesiones de más de 14 días y,
+ * Poda el historial al escribir: migra la clave vieja y borra las sesiones de más de 60 días y,
  * si el total pasa de MAX_HISTORIAL, las más viejas. Nunca toca `actual` y nunca rechaza.
  */
 export function podarHistorial($: EngineInterface, actual: string): Promise<void> {
@@ -718,7 +724,9 @@ ${CONVENCION_AGENT}` }
     // Solo si el paso corre en el modelo elegido (alias o id resuelto): tras un fallback de
     // modelo no se fuerza un esfuerzo pensado para otro.
     const aplica = escalon?.esfuerzo !== undefined && e.model.toLowerCase().includes(escalon.modelo)
-    return yield* next(aplica ? { ...e, effort: escalon!.esfuerzo } : e)
+    const effort = aplica ? escalon!.esfuerzo : e.effort
+    if (sub && effort !== undefined && sub.esfuerzoReal !== effort) await anotarEsfuerzo($, sub.agentId, effort)
+    return yield* next(aplica ? { ...e, effort } : e)
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -729,7 +737,7 @@ ${CONVENCION_AGENT}` }
       await update($, subagentesAtom, lista => {
         // update puede reintentar el callback: se arranca de cero para no registrarlo dos veces.
         terminado = undefined
-        return lista.map(s => (s.agentId === e.agentId && s.fin === null ? (terminado = { ...s, fin: ahora }) : s))
+        return lista.map(s => (s.agentId === e.agentId && s.fin === null ? (terminado = { ...sumarTurno(s, e), fin: ahora }) : s))
       })
       // Al historial, en segundo plano y en cola: guardarRegistro nunca rechaza ni frena el hook.
       if (terminado) void guardarRegistro($, terminado)

@@ -1,4 +1,4 @@
-import type { Modelo, Subagente, Tipo } from '../types'
+import type { Modelo, Subagente, Tipo, Tokens } from '../types'
 import type { Modo } from './politica'
 import { metricasDe, type MetricasSesion } from './registro'
 import { MODELOS } from './taxonomia'
@@ -26,6 +26,11 @@ export type Registro = {
   agentId?: string
   retomas?: number
   arreglos?: number[]
+  /** Lo que pasó de verdad: el modelo que respondió, el esfuerzo que salió, los tokens y el tiempo. */
+  modeloReal?: string
+  esfuerzoReal?: Subagente['esfuerzoReal']
+  tokens?: Tokens
+  trabajoMs?: number
 }
 
 export const MAX_DESCRIPCION = 100
@@ -33,8 +38,11 @@ const MODOS: readonly Modo[] = ['fuego', 'sobra', 'normal']
 
 /** Tope de registros: por sesión y, sumando todas las sesiones, el que dispara la poda. */
 export const MAX_HISTORIAL = 3000
-/** Una sesión cuyo último registro tiene esta antigüedad o más se borra al podar. */
-export const DIAS_HISTORIAL = 14
+/**
+ * Una sesión cuyo último registro tiene esta antigüedad o más se borra al podar. Comparar modelos y
+ * esfuerzos necesita semanas de uso. Con el tope de registros, el store queda lejos de sus 4 MiB.
+ */
+export const DIAS_HISTORIAL = 60
 
 /** La clave única de antes de guardar por sesión; se migra a `CLAVE_LEGADO` y se borra. */
 export const CLAVE_VIEJA = 'historial'
@@ -72,6 +80,10 @@ export function registroDe(s: Subagente, sesion: string): Registro | null {
     agentId: s.agentId,
     ...(s.retomas ? { retomas: s.retomas } : {}),
     ...(s.arreglos ? { arreglos: [...s.arreglos] } : {}),
+    ...(s.modeloReal !== undefined ? { modeloReal: s.modeloReal } : {}),
+    ...(s.esfuerzoReal !== undefined ? { esfuerzoReal: s.esfuerzoReal } : {}),
+    ...(s.tokens ? { tokens: { ...s.tokens } } : {}),
+    ...(s.trabajoMs !== undefined ? { trabajoMs: s.trabajoMs } : {}),
   }
 }
 
@@ -82,6 +94,8 @@ export function agregarRegistro(lista: readonly Registro[], r: Registro, max = M
 }
 
 const esNumero = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
+const esTokens = (x: unknown): x is Tokens =>
+  typeof x === 'object' && x !== null && (['salida', 'entrada', 'cache'] as const).every(k => esNumero((x as Record<string, unknown>)[k]))
 
 /**
  * Valida lo leído del store: descarta lo que no tenga sesión, inicio o fin numéricos, pedido string
@@ -117,6 +131,10 @@ export function historialDe(valor: unknown): Registro[] {
       if (typeof crudo.agentId !== 'string') delete limpio.agentId
       if (!esNumero(crudo.retomas)) delete limpio.retomas
       if (!Array.isArray(crudo.arreglos) || !crudo.arreglos.every(esNumero)) delete limpio.arreglos
+      if (typeof crudo.modeloReal !== 'string') delete limpio.modeloReal
+      if (typeof crudo.esfuerzoReal !== 'string' && !esNumero(crudo.esfuerzoReal)) delete limpio.esfuerzoReal
+      if (!esTokens(crudo.tokens)) delete limpio.tokens
+      if (!esNumero(crudo.trabajoMs)) delete limpio.trabajoMs
       return limpio
     })
 }

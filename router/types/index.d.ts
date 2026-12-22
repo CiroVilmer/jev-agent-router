@@ -29,6 +29,9 @@ export type Overrides = {
 /** La ventana de 5 horas como la reportó session.measure. */
 export type LecturaUso = { usado: number; resetsAt: string }
 
+/** Tokens de un subagente: `entrada` es la que no salió del caché y `cache`, la que sí. */
+export type Tokens = { salida: number; entrada: number; cache: number }
+
 /** Un subagente lanzado en la sesión y lo que decidió el router. */
 export type Subagente = {
   agentId: string
@@ -63,6 +66,13 @@ export type Subagente = {
   retomas?: number
   /** Cuándo se lo retomó para arreglar lo que encontró una review de su tarea (src/retomados.ts). */
   arreglos?: number[]
+  /** El id del modelo que respondió. El alias elegido no dice la versión: opus fue 5.5 y después 5.6. */
+  modeloReal?: string
+  /** El esfuerzo que salió en su último pedido, también si el router no lo tocó. */
+  esfuerzoReal?: Esfuerzo | number
+  tokens?: Tokens
+  /** La suma de sus turnos. Entre `inicio` y `fin` puede haber horas de espera si lo retomaron. */
+  trabajoMs?: number
 }
 
 export type Pestana = 'curso' | 'metricas' | 'historial'
