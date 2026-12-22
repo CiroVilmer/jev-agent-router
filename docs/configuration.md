@@ -73,7 +73,7 @@ One option per type. Values: `por defecto` (the router's table) or any ladder st
 `haiku·low` to `opus·xhigh`. The policy raises from your choice; if you pick an `explore` step
 above its cap, the cap rises with it. `/router set` still overrides it for a session.
 
-The Spanish names of the commands (`permitir`, `fijar`, `historial`, `banco`) still work as
+The Spanish names of the commands (`permitir`, `fijar`, `historial`, `comparar`, `banco`) still work as
 aliases.
 
 | Option | Type | Router default |
@@ -88,6 +88,7 @@ aliases.
 | `modeloFix` | `fix` | sonnet·high |
 | `modeloExplore` | `explore` | haiku·medium |
 | `modeloResearch` | `research` | sonnet·high |
+| `modeloExtract` | `extract` | sonnet·high |
 | `modeloWrite` | `write` | haiku·high |
 
 Reviews come in two sizes, each with its own option: `modeloReviewLarge` (a block, a feature, a
@@ -131,9 +132,13 @@ transcript.
 | `/router reset` | Clear this session's overrides |
 | `/router hot on` · `/router hot off` · `/router hot` | Turn hot mode on or off (saved for future sessions), or show its state |
 | `/router history [days]` | Write `~/.claude/router-historial.md` with the last N days (default 7): summary, and one table per session and task |
+| `/router compare [days]` | What each model and effort produced per task type in the last N days (default 30): cases, median output tokens and minutes, and how often a fix followed |
+| `/router ab <type> <A> <B>` · `/router ab off [type]` · `/router ab` | Split a type between two steps, e.g. `/router ab build-small sonnet·medium sonnet·high`; end the test; show what is running. Saved for future sessions |
 | `/router bench [--suite tipos\|talla\|review\|todas] [--solo haiku\|jev\|local] [--max N] [--concurrencia N] [--tokens N]` | Run the classifier bench from the repo root (see [benchmark.md](benchmark.md#comparing-selectors)). Without `--suite` it keeps its old behavior; with it, it saves one run per selector and suite. Concurrency defaults to 1. `--tokens` (default 20) samples Haiku's token usage. `--solo local` and `--tokens` need `--suite` |
 
-Per subagent: `[pin]` anywhere in the description keeps the model Claude asked for.
+Per subagent: `[pin]` anywhere in the description keeps the model Claude asked for. Its effort is the
+one of its task type, unless the Agent call or the agent's definition sets one (see
+[how-it-works.md](how-it-works.md#pinned-subagents)).
 
 Overrides last for the session; they aren't saved.
 
@@ -163,4 +168,10 @@ subagents", compete with the router's convention.
 | `base de /config: opus·high` | The type's base step comes from your `/config` choice |
 | `política +1` · `techo de explore` | The policy raised the step; the type's cap stopped it |
 | `fijado con /router: opus·max` · `permitidos: sonnet,opus` | Session overrides |
-| `[pin]: respeta lo que pidió Claude` · `fork: hereda el modelo` · `router apagado` | Not touched |
+| `jev → build-large (0.82): queda la regla` | Jev took a review for a build, `explore` or `write`: the rule stays |
+| `prueba A: sonnet·medium` · `prueba B: sonnet·high` | The side of an A/B test this task was drawn into |
+| `[pin]: respeta el modelo que pidió Claude` | The model isn't touched. It comes with the type's reasons and one of the next three |
+| `esfuerzo de re-review: medium` | The pinned subagent runs at its task type's effort |
+| `esfuerzo pedido: xhigh` | The Agent call or the agent's definition set the effort: it wins |
+| `no pude ver su esfuerzo: queda el de la sesión` | The router couldn't tell whether it had its own effort, so it changed nothing |
+| `fork: hereda el modelo` · `router apagado` | Not touched |

@@ -65,6 +65,7 @@ for reviews" in every session.
 | `build-small` | "Implement Task 5b: date marker" | Sonnet · high |
 | `fix` | "Fix Task 3: review findings" | Sonnet · high |
 | `research` | "Research OIDC in Next 16" | Sonnet · high |
+| `extract` | "Extract Task 4: invoice tables from the PDF" | Sonnet · high |
 | `write` | "Write the release notes" | Haiku · high |
 | `explore` | "Explore the ingest path" | Haiku · medium (max Haiku · high) |
 
@@ -85,7 +86,8 @@ for reviews" in every session.
 - **It teaches Claude the naming convention.** The router adds the convention to the Agent tool's
   description, and tells Claude when a description wasn't recognized.
 - **Measurement built in.** `/router` opens a panel with live decisions, metrics against your own
-  pre-router baseline, and the decision history.
+  pre-router baseline, and the decision history. `/router compare` shows what each model and effort
+  produced in your own work, and `/router ab` splits a task type between two steps to choose with data.
 
 ## Models
 
@@ -165,11 +167,13 @@ can override it. Add this block to `~/.claude/CLAUDE.md` (all projects) or to a 
 ```markdown
 ## Subagents (router mod)
 
-- Don't set `model` on subagents: the router picks model and effort for each one. Only if you
-  truly need a specific model, pass `model` and put `[pin]` in the description.
+- Don't set `model` or `effort` on subagents: the router picks both for each one. Only if you
+  truly need a specific model, pass `model` and put `[pin]` in the description (with `effort` too,
+  if the one of its task type isn't enough).
 - Start every subagent `description` with the verb of its task type: Implement (build or edit),
   Review (check without editing), Re-review (review a fix again), Fix (address findings),
-  Explore (read or map code), Research (look things up outside the repo), Write (notes or docs).
+  Explore (read or map code), Research (look things up outside the repo), Extract (read or
+  transcribe documents, pages, screenshots or spreadsheets), Write (notes or docs).
 - Inside a plan, name each unit `Task N` and reuse the same number for its build, review and
   fix: "Implement Task 3: parser", "Review Task 3: parser", "Fix Task 3: parser".
 - Launch reviews and verifications with the general-purpose agent, not `Explore`: `Explore`
@@ -191,7 +195,9 @@ especially when other instructions ask for a specific model.
 | `/router allow sonnet,opus` | Only use these models in this session |
 | `/router set review opus·max` | Sets a task type to a model and effort for this session, above `/config` and the policy. `review` sets both review sizes |
 | `/router reset` | Clears this session's `allow` and `set` |
-| `[pin]` in a subagent's description | Keeps the model Claude asked for |
+| `/router compare [days]` | What each model and effort produced per task type: cases, output tokens, minutes and how often a fix followed (last 30 days by default) |
+| `/router ab build-small sonnet·medium sonnet·high` | Splits that task type between two steps, for this and future sessions, to compare them. `/router ab off` ends it; `/router ab` shows what is running |
+| `[pin]` in a subagent's description | Keeps the model Claude asked for. Without an `effort` of its own, it runs at its task type's effort |
 
 Every decision is recorded with its reasons:
 
@@ -237,7 +243,7 @@ Change these in `/config` → plugins → agent-router, or with `/plugin configu
 
 **Model per task type.** Each type has its own option (`modeloReviewLarge`, `modeloReviewSmall`,
 `modeloReReview`, `modeloReviewFinal`, `modeloBuildLarge`, `modeloBuildSmall`, `modeloFix`, `modeloExplore`,
-`modeloResearch`, `modeloWrite`). Pick any step from `haiku·low` to `opus·xhigh`, or leave
+`modeloResearch`, `modeloExtract`, `modeloWrite`). Pick any step from `haiku·low` to `opus·xhigh`, or leave
 `por defecto` to keep the router's table. With hot mode on, the policy raises from your choice.
 `modeloReview` is legacy: it applies to both review sizes if you don't choose them separately.
 
@@ -259,7 +265,7 @@ flowchart LR
     A["🤖 Claude launches<br/>a subagent"] --> B{"🏷️ What kind of<br/>task is it?"}
     B -->|"Large review"| C["🧠 Opus · xhigh"]
     B -->|"Small review, big build, re-review"| D["🧠 Opus · medium"]
-    B -->|"Small build, fix, research"| E["⚡ Sonnet"]
+    B -->|"Small build, fix, research, extract"| E["⚡ Sonnet"]
     B -->|"Explore, write"| F["🪶 Haiku"]
     C & D & E & F --> G{"⏰ Hot mode on, and your 5-hour<br/>window resets soon with usage to spare?"}
     G -->|"Yes"| H["⬆️ Go one or two<br/>steps higher"]
@@ -313,6 +319,15 @@ It doesn't matter: without `[pin]` the router overrides it. To make Claude stop,
 
 It was probably launched with the `Explore` subagent type, which always counts as exploration.
 The CLAUDE.md block asks Claude to use the general-purpose agent for reviews.
+
+</details>
+
+<details>
+<summary><b>I pinned a model and it runs at a lower effort than my session.</b></summary>
+
+A `[pin]` keeps the model, and takes the effort of its task type instead of inheriting your
+session's: a pinned re-review in an xhigh session used to run at xhigh too. To choose the effort,
+ask for it: an `effort` passed in the Agent call or set in the agent's definition always wins.
 
 </details>
 

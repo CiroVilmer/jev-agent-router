@@ -69,6 +69,7 @@ sesión.
 | `build-small` | "Implement Task 5b: fecha como marcador" | Sonnet · high |
 | `fix` | "Fix Task 3: hallazgos de la review" | Sonnet · high |
 | `research` | "Research OIDC en Next 16" | Sonnet · high |
+| `extract` | "Extract Task 4: tablas de facturas del PDF" | Sonnet · high |
 | `write` | "Write the release notes" | Haiku · high |
 | `explore` | "Explore el camino de ingesta" | Haiku · medium (techo Haiku · high) |
 
@@ -90,6 +91,8 @@ sesión.
   Agent, y le avisa a Claude cuando no reconoce una description.
 - **Medición incluida.** `/router` abre un panel con las decisiones en curso, las métricas
   comparadas con tu propia línea base de antes del router, y el historial de decisiones.
+  `/router compare` muestra qué rindió cada modelo y esfuerzo en tu propio trabajo, y `/router ab`
+  reparte un tipo de tarea entre dos escalones para elegir con datos.
 
 ## Modelos
 
@@ -169,12 +172,13 @@ subagentes Sonnet") puede pisarla. Para que gane la convención, sumá este bloq
 ```markdown
 ## Subagentes (mod router)
 
-- No pases `model` en los subagentes: el router elige modelo y esfuerzo para cada uno. Solo si
-  de verdad necesitás un modelo exacto, pasá `model` y poné `[pin]` en la description.
+- No pases `model` ni `effort` en los subagentes: el router elige los dos para cada uno. Solo si
+  de verdad necesitás un modelo exacto, pasá `model` y poné `[pin]` en la description (y también
+  `effort`, si no alcanza el de su tipo de tarea).
 - Empezá cada `description` de subagente con el verbo de su tipo de tarea: Implement (construir
   o editar), Review (revisar sin editar), Re-review (volver a revisar un arreglo), Fix (arreglar
-  hallazgos), Explore (leer o mapear código), Research (investigar fuera del repo), Write (notas
-  o docs).
+  hallazgos), Explore (leer o mapear código), Research (investigar fuera del repo), Extract (leer
+  o transcribir documentos, páginas, capturas o planillas), Write (notas o docs).
 - Dentro de un plan, nombrá cada unidad `Task N` y repetí el mismo número en su build, su review
   y su fix: "Implement Task 3: parser", "Review Task 3: parser", "Fix Task 3: parser".
 - Lanzá las reviews y verificaciones con el agente general-purpose, no con `Explore`: los
@@ -196,7 +200,9 @@ constancia, sobre todo cuando otras instrucciones le piden un modelo.
 | `/router allow sonnet,opus` | Solo usa esos modelos en esta sesión |
 | `/router set review opus·max` | Fija un tipo de tarea en un modelo y esfuerzo para esta sesión, por encima de `/config` y de la política. `review` fija las dos tallas de review |
 | `/router reset` | Borra el `allow` y el `set` de la sesión |
-| `[pin]` en la description de un subagente | Respeta el modelo que pidió Claude |
+| `/router compare [días]` | Qué rindió cada modelo y esfuerzo por tipo de tarea: casos, tokens de salida, minutos y cuántas veces hubo un arreglo después (30 días por defecto) |
+| `/router ab build-small sonnet·medium sonnet·high` | Reparte ese tipo de tarea entre dos escalones, en esta sesión y las siguientes, para compararlos. `/router ab off` la termina; `/router ab` dice cuáles corren |
+| `[pin]` en la description de un subagente | Respeta el modelo que pidió Claude. Si no trae un `effort` propio, corre con el esfuerzo de su tipo de tarea |
 
 Cada decisión queda registrada con sus motivos:
 
@@ -238,7 +244,7 @@ Se cambia en `/config` → plugins → agent-router, o con `/plugin configure`.
 
 **Modelo por tipo de tarea.** Cada tipo tiene su opción (`modeloReviewLarge`, `modeloReviewSmall`,
 `modeloReReview`, `modeloReviewFinal`, `modeloBuildLarge`, `modeloBuildSmall`, `modeloFix`, `modeloExplore`,
-`modeloResearch`, `modeloWrite`). Elegí cualquier escalón de `haiku·low` a `opus·xhigh`, o dejá
+`modeloResearch`, `modeloExtract`, `modeloWrite`). Elegí cualquier escalón de `haiku·low` a `opus·xhigh`, o dejá
 `por defecto` para usar la tabla del router. Con el modo hot prendido, la política sube desde lo
 que elegiste. `modeloReview` es legado: aplica a las dos tallas de review si no las elegís por
 separado.
@@ -261,7 +267,7 @@ flowchart LR
     A["🤖 Claude lanza<br/>un subagente"] --> B{"🏷️ ¿Qué tipo de<br/>tarea es?"}
     B -->|"Review grande"| C["🧠 Opus · xhigh"]
     B -->|"Review chica, build grande, re-review"| D["🧠 Opus · medium"]
-    B -->|"Build chico, fix, research"| E["⚡ Sonnet"]
+    B -->|"Build chico, fix, research, extract"| E["⚡ Sonnet"]
     B -->|"Explore, write"| F["🪶 Haiku"]
     C & D & E & F --> G{"⏰ ¿Modo hot prendido, y tu ventana de 5 horas<br/>se reinicia pronto con uso de sobra?"}
     G -->|"Sí"| H["⬆️ Sube uno o dos<br/>escalones"]
@@ -315,6 +321,15 @@ No importa: sin `[pin]`, el router lo reescribe. Para que Claude deje de hacerlo
 
 Seguramente se lanzó con el tipo de subagente `Explore`, que siempre cuenta como exploración. El
 bloque de CLAUDE.md le pide a Claude que use el agente general-purpose para las reviews.
+
+</details>
+
+<details>
+<summary><b>Fijé un modelo con <code>[pin]</code> y corre con menos esfuerzo que mi sesión.</b></summary>
+
+Un `[pin]` respeta el modelo, y toma el esfuerzo de su tipo de tarea en vez de heredar el de tu
+sesión: antes, una re-review fijada en una sesión xhigh corría también en xhigh. Para elegir el
+esfuerzo, pedilo: el `effort` de la llamada a Agent o el de la definición del agente siempre gana.
 
 </details>
 

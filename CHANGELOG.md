@@ -6,7 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `extract` task type (sonnet·high, `modeloExtract` in `/config`): reading or transcribing documents,
+  pages, screenshots or spreadsheets. Claude used to name these "Write … reading", and they ran on
+  Haiku as writing. It comes only from the rules: the classifiers are still offered the same nine
+  labels.
+- `/router compare [days]`: cases, median output tokens, median working time and how often a fix
+  followed, per task type, model that answered and effort sent.
+- `/router ab <type> <A> <B>`: an opt-in A/B test that splits a task type between two steps in your
+  normal work. `/router ab off` ends it.
+- The history records the model that answered, the effort sent, tokens, working time and fix rounds.
+
+### Fixed
+
+- A resumed subagent (Claude sent it another message, or its background command finished) was decided
+  and recorded again as a new one. On 27 days of real usage, 189 of 1,187 records were duplicates, and
+  9 of 82 reviews dropped to `review-small` because a resumed large build had been recorded as small.
+  It now keeps its decision and its one record, also after the session restarts.
+- A `review` word anywhere in a description won over its leading verb: "Implement Task 7: export and
+  review queue" ran as a review. The leading verb now decides first.
+- "Whole branch" without a hyphen and agents named `final-reviewer…` are recognized as `review-final`.
+- With `jev` or `local`, a review can no longer be turned into a build.
+
 ### Changed
+
+- `[pin]` without an effort of its own runs at the effort of its task type, instead of inheriting the
+  session's. An effort set in the Agent call or in the agent's definition still wins, and a `[pin]`
+  without `model` still inherits everything.
+- The history keeps sessions for 60 days (was 14).
 
 - Base step of `build-small` and `research`: sonnet·high (was sonnet·medium). With hot mode, the
   policy now raises them from there: opus·medium at +1 and opus·high at +2. The owner's choice

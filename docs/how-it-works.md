@@ -11,9 +11,13 @@ Every time Claude launches a subagent, Claude Code fires the `agent.spawn` event
 the spawn's `model`. Later, on every `turn.step` of that subagent, it sets the chosen `effort`.
 
 1. **Untouched subagents** end the pipeline:
-   - `[pin]` in the description keeps whatever model Claude asked for.
    - With `/router off`, the router doesn't touch anything.
    - `fork` subagents inherit the parent's model by definition and are never touched.
+   - A **resumed** subagent (Claude sent it another message, or a background command of its own
+     finished) raises `agent.spawn` again, but its model can't change any more. The router keeps its
+     first decision and its single history record (see [Resumed subagents](#resumed-subagents)).
+
+   `[pin]` in the description is halfway: see [Pinned subagents](#pinned-subagents).
 2. **Rules** decide the task type (next section).
 3. **A classifier** runs when the rules aren't enough:
    - every build, to pick its size;
@@ -22,7 +26,7 @@ the spawn's `model`. Later, on every `turn.step` of that subagent, it sets the c
    - a `review` gets its size (`review-large` or `review-small`) from a range of tasks, the task's
      build, scope words or the classifier (see [Review size](#review-size)).
 4. **The step:** if `/router set <type> <model>·<effort>` pinned this type, that step is used.
-   Otherwise the type's base step is used (the router's table, or your `/config` choice), and,
+   If an A/B test runs on it (`/router ab`), the step is the one drawn for its task. Otherwise the type's base step is used (the router's table, or your `/config` choice), and,
    with hot mode on, the usage policy raises it by 0, 1 or 2, never past the type's cap.
 5. **Allowed models:** if `/router allow` restricts the models, the decision moves to the
    nearest allowed step.
@@ -36,20 +40,24 @@ the fallback heuristic, and `jev` without a key falls back to `haiku`.
 `subagent_type` decides first:
 
 - `Explore` → `explore`;
-- any type containing `revisor-final` → `review-final`.
+- any type containing `revisor-final` or `final-reviewer` → `review-final`.
 
-Otherwise, patterns on the description, in this order (English and Spanish):
+Otherwise, patterns on the description, in this order (English and Spanish). The verb it starts with
+comes first, so "Implement Task 7: export and review queue" is a build:
 
 | Order | Pattern (simplified) | Type |
 |---|---|---|
-| 1 | `re-review`, `re-revisión` anywhere | `re-review` |
-| 2 | starts with `fix`, `arregl…`, `correg…` | `fix` |
-| 3 | `whole-branch`, or `final` next to review/revisión | `review-final` |
-| 4 | `review`, `revis…` anywhere; or starts with `verif…`, `valid…`, `audit…`, `check` | `review` (then sized: `review-large` or `review-small`) |
-| 5 | starts with `research`, `investig…` | `research` |
-| 6 | starts with `explore`, `map`, `relevar` | `explore` |
-| 7 | starts with `implement…`, `task`, `tarea`, `T<n>` | build (size still unknown) |
-| 8 | starts with `write` (except "write … tests/script/code/migration/parser/function"), `redactar`, `documentar`, `escribir`; or `vault` anywhere | `write` |
+| 1 | starts with `fix`, `arregl…`, `correg…` | `fix` |
+| 2 | starts with `research`, `investig…` | `research` |
+| 3 | starts with `explore`, `map`, `relevar` | `explore` |
+| 4 | starts with `implement…` | build (size still unknown) |
+| 5 | starts with `transcri…`; with `extract`, unless it is about code ("extract the helper into utils"); with `read`, `leer`, `extraer` and names a document (pages, PDF, screenshot, table…); or `write … reading`, `write …: read …` | `extract` |
+| 6 | starts with `write` (except "write … tests/script/code/migration/parser/function"), `redactar`, `documentar`, `escribir` | `write` |
+| 7 | `re-review`, `re-revisión` anywhere | `re-review` |
+| 8 | `whole-branch` or `whole branch`, or `final` next to review/revisión | `review-final` |
+| 9 | `review`, `revis…` anywhere; or starts with `verif…`, `valid…`, `audit…`, `check` | `review` (then sized: `review-large` or `review-small`) |
+| 10 | starts with `task`, `tarea`, `T<n>` | build (size still unknown) |
+| 11 | starts with `bitácora`; or `vault` anywhere | `write` |
 
 The exact regular expressions are in [`router/src/reglas.ts`](../router/src/reglas.ts). On the
 bench of 729 real subagents, the rules resolve 462 on their own with 96.5% accuracy.
@@ -82,10 +90,13 @@ Implement Task 11: the compiler · prompt 6.8k chars · 9 archivos · 14 pasos �
 - **Review family, only with `clasificador: jev` and a key, or `clasificador: local`:** if a description rule said
   `review-final`, `review` or `re-review`, Jev (or the local classifier) is asked with all 9 labels.
   - If Jev's confidence is at least `jevUmbral` (0.7), Jev decides, even if it changes the type.
-    The one exception: if Jev says `explore` or `write`, the rule stays, so a review never drops
-    to Haiku.
+    The exceptions: if Jev says `explore` or `write`, the rule stays, so a review never drops
+    to Haiku; and if it says `build-large` or `build-small`, too, because a review's description
+    names what was built.
   - With lower confidence, the rule stays: `jev dudó (0.55): queda la regla`.
 - Rules based on `subagent_type` never ask the classifier.
+- `extract` comes only from the rules. It isn't offered as a label: Jev's confidence was calibrated
+  with nine.
 
 **Fallback.** If the classifier takes longer than `topeMs` (1 s), fails, or isn't configured:
 
@@ -136,7 +147,7 @@ haiku·low → haiku·medium → haiku·high → sonnet·low → sonnet·medium 
 |---|---|---|
 | `review-final`, `review-large` | opus·xhigh | — |
 | `re-review`, `build-large`, `review-small` | opus·medium | — |
-| `build-small`, `fix`, `research` | sonnet·high | — |
+| `build-small`, `fix`, `research`, `extract` | sonnet·high | — |
 | `write` | haiku·high | — |
 | `explore` | haiku·medium | haiku·high |
 
@@ -147,6 +158,26 @@ haiku·low → haiku·medium → haiku·high → sonnet·low → sonnet·medium 
   current model.
 - The effort is applied on `turn.step` only while the step runs on the chosen model, so after a
   model fallback it doesn't force an effort meant for another model.
+
+## Pinned subagents
+
+`[pin]` keeps the model Claude asked for, but not the session's effort. Without this, a pinned
+re-review launched from an xhigh session ran at xhigh: on real usage, 154 of the 202 pinned Opus
+subagents without an effort of their own did.
+
+- The router works out the type as usual and takes its effort. If the type runs on another model, it
+  uses the nearest step of the pinned one: `[pin]` with Opus on a `write` task is opus·medium, and
+  with Sonnet on a `build-large`, sonnet·high. Going up a model never lands on `low`.
+- An effort given in the Agent call or in the agent's definition always wins. The router checks it on
+  the subagent's first step; if it can't tell, it changes nothing.
+- A `[pin]` with no `model`, or with a model outside the ladder (Fable), inherits everything.
+
+## Resumed subagents
+
+When a finished subagent goes on, the router reopens its record instead of adding another one. If its
+session was restarted in between, it recovers the record from the store, so the subagent keeps its
+effort. A resume counts as a **fix round** when a review of the same task finished after the
+subagent did: that's what `/router compare` reads as "a fix followed".
 
 ## Usage policy (hot mode)
 
@@ -200,11 +231,28 @@ decision is taken when the subagent starts and doesn't change while it runs. Wit
 A task comes from `Task N`, `Tarea N` or `TN` in the description. Without one, it comes from a
 `<prefix>: <name>` pattern, so `v2: parser` and `verif: parser` group as the task `parser`.
 
+### Comparing steps with your own work
+
+The `opus` and `sonnet` aliases move to new models, and an effort level doesn't mean the same on each
+one. `/router compare [days]` groups the finished subagents by type, the model that answered and the
+effort that was sent, and shows cases, median output tokens, median working time and how often a fix
+followed (within 6 hours, in the same task). For a build, fewer fixes is better. For a review, it says
+how many found something. A build nobody reviewed isn't counted.
+
+`/router ab <type> <A> <B>` runs an A/B test with your normal work: each task of that type gets one of
+the two steps, always the same one for the same task, and the usage policy doesn't raise either. It is
+saved for all sessions until `/router ab off`. `[pin]` and `/router set` stay out of it. `compare` shows
+its two sides apart, because the rest of the history wasn't drawn at random.
+
+Both are observations of real work, not a benchmark: with fewer than about 30 cases per side, a
+difference can be chance.
+
 Data lives in the plugin's store (a JSON file in Claude Code's config folder):
 
 | Key | Contents | Cap |
 |---|---|---|
-| `historial:<sessionId>` | One record per finished subagent: model, times, decision and reasons | 3000 records; sessions idle for 14 days are pruned |
+| `historial:<sessionId>` | One record per finished subagent: decision and reasons, times, the model that answered, the effort sent, tokens and fix rounds | 3000 records; sessions idle for 60 days are pruned |
+| `pruebas` | The A/B tests in progress | One per task type |
 | `ventanas` | Highest usage seen per 5-hour window | 300 windows |
 | `sombra` | Shadow-mode samples | 500 |
 
@@ -216,6 +264,8 @@ Data lives in the plugin's store (a JSON file in Claude Code's config folder):
 | `router/src/decidir.ts` | The decision pipeline (pure) |
 | `router/src/reglas.ts`, `taxonomia.ts`, `politica.ts`, `overrides.ts` | Rules, ladder and base table, usage policy, `/router` commands |
 | `router/src/clasificadores/` | Fallback, Haiku, Jev, local (`systemone.ts`, `openai.ts`, `protocolos.ts`, `urlLocal.ts`), time limit, shadow mode, question texts |
+| `router/src/retomados.ts`, `uso.ts` | Resumed subagents and fix rounds; tokens and working time |
+| `router/src/comparar.ts`, `pruebas.ts` | `/router compare` and the A/B tests |
 | `router/src/convencion.ts` | Text added to the Agent tool, and the hint line |
 | `router/src/historial.ts`, `registro.ts`, `ventanas.ts`, `lineaBase.ts` | History, tasks and metrics, 5-hour windows, baseline |
 | `router/src/ui/` | Status line and panel |

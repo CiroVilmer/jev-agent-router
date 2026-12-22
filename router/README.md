@@ -25,7 +25,9 @@ horas. Nunca frena el uso.
 | `/router hot on` · `/router hot off` | Prende o apaga el modo hot (se guarda para las próximas sesiones; apagado por defecto). `/router hot` dice cómo está |
 | `/router bench` · `/router bench --suite tipos\|talla\|review\|todas` | Corre el banco del clasificador; con `--suite` guarda una corrida por selector y suite (ver abajo) |
 | `/router history [días]` | Exporta las decisiones de los últimos días (7 si no se dice) a `~/.claude/router-historial.md` |
-| `[pin]` en la description de un subagente | Respeta el modelo que pidió Claude |
+| `/router compare [días]` | Qué rindió cada modelo y esfuerzo, por tipo de tarea (30 días si no se dice). Ver abajo |
+| `/router ab <tipo> <A> <B>` · `/router ab off [tipo]` · `/router ab` | Reparte las tareas de un tipo entre dos escalones, la termina, o dice cuáles corren. Ver abajo |
+| `[pin]` en la description de un subagente | Respeta el modelo que pidió Claude, con el esfuerzo de su tipo de tarea. Ver abajo |
 
 En `/config` se eligen el modelo·esfuerzo base de cada tipo de tarea
 (`modeloReviewLarge`, `modeloReviewSmall`, `modeloFix`…), los umbrales de la política (🔥 y ⬆️), los clasificadores (ver abajo), `avisarAClaude` y
@@ -40,8 +42,8 @@ que tocan los mismos archivos, comparten estado o dependen de otra.
 
 La convención de nombres va en la descripción de la tool Agent, donde Claude la lee justo cuando
 escribe la `description` (un hook `tool.describe`): empezar con el verbo del tipo (Implement,
-Review, Re-review, Fix, Explore, Research, Write), nombrar la unidad como `Task N`, y `[pin]` si
-de verdad necesita un modelo exacto. El texto está en `CONVENCION_AGENT`
+Review, Re-review, Fix, Explore, Research, Extract, Write), nombrar la unidad como `Task N`, y
+`[pin]` si de verdad necesita un modelo exacto. El texto está en `CONVENCION_AGENT`
 (`router/src/convencion.ts`) y la sección del system prompt en `LINEA_ROUTER`
 (`router/src/overrides.ts`). `/router off` no saca el texto de la tool: el host lo cachea por
 sesión.
@@ -57,6 +59,29 @@ Claude ve una línea corta en el resultado de la tool Agent, por ejemplo
 `(router: corre en opus·medium — regla review)`. Va como `context` del resultado (un hook
 `tool.call` sobre Agent, unido al spawn por el `tool_use_id`): lo lee el modelo y no se muestra en
 el transcript. Sin reasignación no agrega nada.
+
+Una política de la organización puede impedir que un mod personal toque el system prompt: Claude Code
+lo avisa (`its prompt.compose hook was skipped`) y esa sección no llega. La convención sí, porque va
+en la tool.
+
+## `[pin]`
+
+Respeta el `model` que pidió Claude y le pone el esfuerzo de su tipo de tarea. Antes heredaba el de la
+sesión: en una sesión xhigh, una re-review fijada en Opus corría en xhigh.
+
+- Si el tipo corre en otro modelo, usa el escalón más cercano del pedido (`escalonDePin`, en
+  `src/decidir.ts`): `write` con Opus es opus·medium; `build-large` con Sonnet, sonnet·high.
+- El esfuerzo de la llamada a Agent o el de la definición del agente siempre gana. `agent.spawn` no lo
+  trae: el router lo mira con `$.agent.list()` en el primer paso (`verPin`). Si no lo puede ver, no
+  toca nada.
+- Sin `model`, o con uno que no está en la escalera (fable), hereda todo.
+
+## Subagentes retomados
+
+Cuando un subagente que ya terminó sigue (un `SendMessage`, el aviso de una tarea en segundo plano),
+Claude Code dispara `agent.spawn` de nuevo, con `resume`, y el modelo ya no se puede cambiar. El router
+no decide otra vez: reabre el registro que tenía (`src/retomados.ts`) o, si la sesión se reinició en el
+medio, lo recupera del historial. Si antes terminó una review de su tarea, cuenta como un arreglo.
 
 ## Clasificadores (fase 2)
 
@@ -82,7 +107,8 @@ Con `reglas` o `haiku` como principal, aunque haya sombra, no consulta a Jev por
 Si Jev está seguro (confianza ≥ `jevUmbral`), decide él, aunque cambie el tipo: motivo
 `jev → review (0.98)`. Si duda, queda la regla: `jev dudó (0.55): queda la regla`. Si el
 clasificador cayó al respaldo (tope o error), queda la regla y el motivo lo dice: `respaldo (tardó
-más de 1000 ms): queda la regla`.
+más de 1000 ms): queda la regla`. Una review nunca pasa a `explore`, `write` ni a un build por el
+clasificador: su description nombra lo que se construyó, y eso lo confundía.
 
 **El clasificador `local` (experimental):** le pregunta a un modelo que corrés vos, por System One
 (la API de Jev, que sirven `llama-server` de llama.cpp y Ollama con decision models) o por OpenAI
@@ -152,7 +178,7 @@ configuración de Claude Code.
 
 | Clave | Qué guarda | Tope |
 |---|---|---|
-| `historial:<sessionId>` | Un registro por subagente terminado de esa sesión (unos 450 B con la decisión). Cada sesión escribe solo la suya | 3000 registros por sesión. Al escribir se borran las sesiones cuyo último registro tiene 14 días o más y, si entre todas pasan de 3000, las más viejas |
+| `historial:<sessionId>` | Un registro por subagente terminado de esa sesión (unos 450 B con la decisión). Cada sesión escribe solo la suya | 3000 registros por sesión. Al escribir se borran las sesiones cuyo último registro tiene 60 días o más y, si entre todas pasan de 3000, las más viejas |
 | `ventanas` | Una entrada por ventana de 5 h: el % más alto visto y cuándo se vio por primera y última vez | Las 300 más recientes |
 | `sombra` | Las muestras del modo sombra | Las últimas 500 |
 
@@ -189,6 +215,29 @@ modo) y una sección por sesión (id corto y fecha) con una tabla por tarea: hor
 description, pedido → elegido, modo y motivos, más el ciclo de la tarea y sus rondas de
 re-review. El rango es el de la columna de 7 días: una tarea entra o queda afuera entera.
 
+## Comparar modelos y esfuerzos
+
+Los alias `opus` y `sonnet` pasan a modelos nuevos, y un nivel de esfuerzo no significa lo mismo en
+cada uno. Por eso el historial guarda también lo que pasó de verdad: el modelo que respondió
+(`modeloReal`), el esfuerzo que salió (`esfuerzoReal`), los tokens, el tiempo de trabajo sin las
+esperas (`trabajoMs`) y los arreglos.
+
+**`/router compare [días]`** agrupa los subagentes terminados por tipo, modelo y esfuerzo:
+
+```
+build-small · sonnet 5.6·high · 12 casos · 13k de salida · 8 min · arreglo después 3 de 9
+```
+
+"Arreglo después" mira si en las 6 horas siguientes hubo un `fix` de la misma tarea o si retomaron al
+que la construyó tras una review. En un build, menos es mejor; en una review, dice cuántas encontraron
+algo. Un build que nadie revisó no cuenta.
+
+**`/router ab <tipo> <A> <B>`** reparte las tareas de un tipo entre dos escalones, siempre el mismo
+para la misma tarea y sin que el modo hot los suba. Vale para todas las sesiones hasta
+`/router ab off`. Los `[pin]` y los fijados con `/router set` quedan afuera. `compare` muestra los dos
+lados aparte: el resto del historial no se sorteó. Con menos de 30 casos por lado, una diferencia
+puede ser azar.
+
 ## Talla de las reviews (fase 7)
 
 Una review no es un solo escalón: son dos tallas, `review-large` (opus·xhigh) y `review-small`
@@ -218,7 +267,7 @@ etiquetas manuales que todavía tiene que validar el usuario (ver
 ## Tipos y base
 
 review-final y review-large: opus·xhigh · review-small, re-review y build-large: opus·medium ·
-build-small, fix y research: sonnet·high · write: haiku·high · explore: haiku·medium (techo haiku·high). La escalera tiene tres escalones de Haiku 5.5: haiku·low, haiku·medium y
+build-small, fix, research y extract: sonnet·high · write: haiku·high · explore: haiku·medium (techo haiku·high). La escalera tiene tres escalones de Haiku 5.5: haiku·low, haiku·medium y
 haiku·high.
 
 Spec: `docs/superpowers/specs/2026-10-06-router-de-subagentes-design.md` y `docs/superpowers/specs/2026-10-09-router-fase-5-design.md`
